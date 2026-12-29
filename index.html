@@ -22,11 +22,12 @@
   #fireworks{position:fixed;inset:0;z-index:1;pointer-events:none}
 
   /* ---------- หน้า ---------- */
-  .page{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;padding:24px;text-align:center;
+  .page{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;
+    padding:64px 20px 24px;overflow-x:hidden;overflow-y:auto;text-align:center;
     opacity:0;visibility:hidden;transform:scale(.96);
     transition:opacity .6s,transform .6s,visibility .6s}
   .page.active{opacity:1;visibility:visible;transform:scale(1)}
+  .inner{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
 
   .title{font-size:clamp(26px,7vw,40px);font-weight:700;
     text-shadow:0 0 18px rgba(255,107,157,.7)}
@@ -63,11 +64,11 @@
   .dots span.filled{background:#ff6b9d;border-color:#ff6b9d;box-shadow:0 0 10px #ff6b9d}
   .msg{min-height:24px;font-size:14px;color:#ffb3cc}
   .keypad{display:grid;grid-template-columns:repeat(3,68px);gap:14px;justify-content:center;margin-top:10px}
-  .key{width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  .kp{width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
     background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:24px;cursor:pointer;
     transition:background .15s,transform .1s}
-  .key:active{background:rgba(255,107,157,.5);transform:scale(.92)}
-  .key.empty{visibility:hidden}
+  .kp:active{background:rgba(255,107,157,.5);transform:scale(.92)}
+  .kp.empty{visibility:hidden}
   .shake{animation:shake .45s}
   @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 
@@ -99,13 +100,14 @@
 
   /* ---------- ซองจดหมาย ---------- */
   .letter-title{font-size:clamp(22px,6vw,32px);font-weight:700;text-shadow:0 0 14px rgba(255,107,157,.7)}
-  .env-area{padding-top:140px;display:flex;flex-direction:column;align-items:center;gap:26px}
-  #gf .env-area{padding-top:130px}
+  .env-area{padding-top:90px;display:flex;flex-direction:column;align-items:center;gap:20px}
   .envelope{
-    --back:#e58aa6;--front:#f6b3c7;--flap:#f09ab3;
+    --back:#e58aa6;--front:#f6b3c7;--flap:#f09ab3;--ribbon:#e23d74;
     position:relative;width:300px;height:200px;touch-action:none;cursor:grab;
     perspective:900px;animation:float 3s ease-in-out infinite}
-  .envelope.mom{--back:#d99a55;--front:#f5cf98;--flap:#ebb46f}
+  .envelope.mom{--back:#d99a55;--front:#f5cf98;--flap:#ebb46f;--ribbon:#c0563b}
+  .envelope.locked{cursor:default}
+  .envelope.paused{animation-play-state:paused}
   @keyframes float{50%{transform:translateY(-8px)}}
   .env-back{position:absolute;inset:0;background:var(--back);border-radius:10px;
     box-shadow:0 15px 35px rgba(0,0,0,.4)}
@@ -117,13 +119,58 @@
     clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
   .env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:4;background:var(--flap);
     clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center}
-  .seal{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:5;
-    font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));pointer-events:none}
   .envelope.animating .env-flap,
   .envelope.animating .letter{transition:transform .5s ease}
-  .envelope.animating .seal{transition:opacity .3s}
+
+  /* ริบบิ้นมัดซอง */
+  .ribbon{position:absolute;z-index:5;background:var(--ribbon);
+    box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .5s ease,opacity .5s ease}
+  .ribbon.h{left:0;right:0;top:60%;height:14px;margin-top:-7px}
+  .ribbon.v{top:0;bottom:0;left:50%;width:14px;margin-left:-7px}
+  .envelope.unlocked .ribbon.h{transform:scaleX(0);opacity:0}
+  .envelope.unlocked .ribbon.v{transform:scaleY(0);opacity:0}
+
+  /* แม่กุญแจ */
+  .padlock{position:absolute;left:50%;top:60%;z-index:6;width:56px;height:68px;
+    transform:translate(-50%,-50%);pointer-events:none;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+  .shackle{position:absolute;left:50%;top:0;width:36px;height:40px;margin-left:-18px;
+    border:7px solid #cfd4dd;border-bottom:none;border-radius:18px 18px 0 0;
+    transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+  .lock-body{position:absolute;left:0;bottom:0;width:56px;height:42px;border-radius:10px;
+    background:linear-gradient(160deg,#ffe9a3,#f5c542 50%,#c98a12);
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);
+    display:flex;align-items:center;justify-content:center;transition:box-shadow .2s}
+  .keyhole{position:relative;width:11px;height:11px;border-radius:50%;background:#4a2d08;margin-top:-8px}
+  .keyhole::after{content:'';position:absolute;left:3.5px;top:8px;width:4px;height:10px;
+    background:#4a2d08;border-radius:0 0 2px 2px}
+  .envelope.locked .keyhole{animation:holeGlow 1.6s ease-in-out infinite}
+  @keyframes holeGlow{50%{box-shadow:0 0 10px 4px rgba(255,240,170,.9)}}
+  .padlock.near .lock-body{box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 22px 8px rgba(255,225,120,.9)}
+  .padlock.open .shackle{transform:translateY(-14px)}
+  .padlock.wiggle{animation:wiggle .5s}
+  @keyframes wiggle{
+    20%,60%{transform:translate(-50%,-50%) rotate(-12deg)}
+    40%,80%{transform:translate(-50%,-50%) rotate(12deg)}}
+  .padlock.fall{animation:lockFall .8s ease-in forwards}
+  @keyframes lockFall{to{transform:translate(-50%,160px) rotate(35deg);opacity:0}}
+
+  /* ลูกกุญแจ */
+  .key-zone{position:relative;z-index:7;height:96px;display:flex;justify-content:center;
+    transition:opacity .4s ease,height .6s ease .45s}
+  .key-zone.gone{opacity:0;height:0;pointer-events:none}
+  .key{width:36px;height:90px;touch-action:none;cursor:grab;transform-origin:50% 3%;
+    clip-path:inset(-30px -30px -30px -30px);
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+  .key svg{width:100%;height:100%;display:block;animation:bob 2.4s ease-in-out infinite}
+  .key.dragging{cursor:grabbing;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(255,220,120,.7))}
+  .key.dragging svg,.key.used svg{animation:none}
+  .key.inserted{clip-path:inset(calc(3% + 14px) -30px -30px -30px)}
 
   .swipe-hint{font-size:15px;opacity:.9;display:flex;align-items:center;gap:8px}
+  .swipe-hint.nudge{animation:nudge .5s}
+  @keyframes nudge{30%{transform:scale(1.08);color:#ffd166}}
   .finger{display:inline-block;font-size:22px;animation:swipeUp 1.4s ease-in-out infinite}
   @keyframes swipeUp{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 
@@ -188,79 +235,93 @@
 
 <!-- ===== หน้าแรก ===== -->
 <section class="page active" id="home">
-  <h1 class="title">มีจดหมายมาส่งจ้า 💌</h1>
-  <p class="subtitle">เลือกจดหมายของคุณได้เลย</p>
-  <div class="choices">
-    <button class="choice" data-go="lock">
-      <span class="emoji">💖</span>
-      <span class="c-title">สำหรับแฟน</span>
-      <span class="c-sub">ต้องใส่รหัสก่อนนะ 🔒</span>
-    </button>
-    <button class="choice" data-go="mom">
-      <span class="emoji">🌷</span>
-      <span class="c-title">สำหรับคุณแม่</span>
-      <span class="c-sub">จากใจกาโต้</span>
-    </button>
+  <div class="inner">
+    <h1 class="title">มีจดหมายมาส่งจ้า 💌</h1>
+    <p class="subtitle">เลือกจดหมายของคุณได้เลย</p>
+    <div class="choices">
+      <button class="choice" data-go="lock">
+        <span class="emoji">💖</span>
+        <span class="c-title">สำหรับแฟน</span>
+        <span class="c-sub">ต้องใส่รหัสก่อนนะ 🔒</span>
+      </button>
+      <button class="choice" data-go="mom">
+        <span class="emoji">🌷</span>
+        <span class="c-title">สำหรับคุณแม่</span>
+        <span class="c-sub">จากใจกาโต้</span>
+      </button>
+    </div>
   </div>
 </section>
 
 <!-- ===== หน้าใส่รหัส ===== -->
 <section class="page" id="lock">
   <button class="back" data-go="home">← กลับ</button>
-  <div class="lock-box" id="lockBox">
-    <div class="lock-icon" id="lockIcon">🔒</div>
-    <h2>ใส่รหัสก่อนน้า</h2>
-    <p class="hint">💡 คำใบ้: <b>วันแรกที่กาโต้ทักไปหา</b></p>
-    <div class="dots" id="dots"></div>
-    <p class="msg" id="msg"></p>
-    <div class="keypad" id="keypad"></div>
+  <div class="inner">
+    <div class="lock-box" id="lockBox">
+      <div class="lock-icon" id="lockIcon">🔒</div>
+      <h2>ใส่รหัสก่อนน้า</h2>
+      <p class="hint">💡 คำใบ้: <b>วันแรกที่กาโต้ทักไปหา</b></p>
+      <div class="dots" id="dots"></div>
+      <p class="msg" id="msg"></p>
+      <div class="keypad" id="keypad"></div>
+    </div>
   </div>
 </section>
 
 <!-- ===== หน้าแฟน ===== -->
 <section class="page" id="gf">
   <button class="back" data-go="home">← กลับ</button>
-  <h2 class="letter-title">ถึง ที่รักของกาโต้ 💕</h2>
+  <div class="inner">
+    <h2 class="letter-title">ถึง ที่รักของกาโต้ 💕</h2>
 
-  <!-- เครื่องเล่นเพลง -->
-  <div class="player" id="player">
-    <div class="disc"></div>
-    <div class="p-info">
-      <div class="p-title" id="pTitle">ชื่อเพลง</div>
-      <div class="p-artist" id="pArtist">ศิลปิน</div>
-      <div class="p-bar" id="pBar"><div class="p-fill" id="pFill"></div></div>
+    <!-- เครื่องเล่นเพลง -->
+    <div class="player" id="player">
+      <div class="disc"></div>
+      <div class="p-info">
+        <div class="p-title" id="pTitle">ชื่อเพลง</div>
+        <div class="p-artist" id="pArtist">ศิลปิน</div>
+        <div class="p-bar" id="pBar"><div class="p-fill" id="pFill"></div></div>
+      </div>
+      <button class="p-btn small" id="pNext" aria-label="เพลงถัดไป">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button class="p-btn" id="pBtn" aria-label="เล่น/หยุด"></button>
     </div>
-    <button class="p-btn small" id="pNext" aria-label="เพลงถัดไป">
-      <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-    </button>
-    <button class="p-btn" id="pBtn" aria-label="เล่น/หยุด"></button>
-  </div>
 
-  <div class="env-area">
-    <div class="envelope" data-letter="gf">
-      <div class="env-back"></div>
-      <div class="letter"><div class="big">💌</div>ถึงที่รัก<br>จากกาโต้</div>
-      <div class="env-front"></div>
-      <div class="env-flap"></div>
-      <div class="seal">💖</div>
+    <div class="env-area">
+      <div class="envelope locked" data-letter="gf">
+        <div class="env-back"></div>
+        <div class="letter"><div class="big">💌</div>ถึงที่รัก<br>จากกาโต้</div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="ribbon v"></div>
+        <div class="ribbon h"></div>
+        <div class="padlock"><div class="shackle"></div><div class="lock-body"><span class="keyhole"></span></div></div>
+      </div>
+      <div class="key-zone"><div class="key" role="img" aria-label="กุญแจ"></div></div>
+      <div class="swipe-hint"><span class="finger">👆</span><span class="hint-text">ลากกุญแจขึ้นไปไขแม่กุญแจก่อนน้า 🗝️</span></div>
     </div>
-    <div class="swipe-hint"><span class="finger">👆</span> ใช้นิ้วเลื่อนขึ้นเพื่อเปิดจดหมาย</div>
   </div>
 </section>
 
 <!-- ===== หน้าคุณแม่ ===== -->
 <section class="page" id="mom">
   <button class="back" data-go="home">← กลับ</button>
-  <h2 class="letter-title">ถึง คุณแม่ 🌷</h2>
-  <div class="env-area">
-    <div class="envelope mom" data-letter="mom">
-      <div class="env-back"></div>
-      <div class="letter"><div class="big">💐</div>ถึงคุณแม่<br>จากกาโต้</div>
-      <div class="env-front"></div>
-      <div class="env-flap"></div>
-      <div class="seal">🌷</div>
+  <div class="inner">
+    <h2 class="letter-title">ถึง คุณแม่ 🌷</h2>
+    <div class="env-area">
+      <div class="envelope mom locked" data-letter="mom">
+        <div class="env-back"></div>
+        <div class="letter"><div class="big">💐</div>ถึงคุณแม่<br>จากกาโต้</div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="ribbon v"></div>
+        <div class="ribbon h"></div>
+        <div class="padlock"><div class="shackle"></div><div class="lock-body"><span class="keyhole"></span></div></div>
+      </div>
+      <div class="key-zone"><div class="key" role="img" aria-label="กุญแจ"></div></div>
+      <div class="swipe-hint"><span class="finger">👆</span><span class="hint-text">ลากกุญแจขึ้นไปไขแม่กุญแจก่อนนะครับ 🗝️</span></div>
     </div>
-    <div class="swipe-hint"><span class="finger">👆</span> ใช้นิ้วเลื่อนขึ้นเพื่อเปิดจดหมาย</div>
   </div>
 </section>
 
@@ -408,6 +469,43 @@
     };
   })();
 
+  /* ---------- เสียงเอฟเฟกต์ (คลิกกุญแจ / ปลดล็อก) ---------- */
+  const Sfx = (() => {
+    let ac = null;
+    function ctx() {
+      try {
+        if (!ac) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ac = new A();
+        }
+        if (ac.state === 'suspended') ac.resume();
+      } catch (e) { return null; }
+      return ac;
+    }
+    function tone(freq, dur, { type = 'square', vol = .12, delay = 0, slide = .5 } = {}) {
+      const a = ctx(); if (!a) return;
+      const t = a.currentTime + delay;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + dur + .05);
+    }
+    return {
+      prime: ctx,
+      click() { tone(2400, .03, { vol: .1 }); tone(1300, .05, { vol: .08, delay: .05 }); },
+      unlock() {
+        tone(700, .08, { vol: .15, slide: .6 });
+        [1047, 1319, 1568, 2093].forEach((f, i) =>
+          tone(f, .35, { type: 'sine', vol: .1, delay: .12 + i * .08, slide: 1 }));
+      }
+    };
+  })();
+
   /* ---------- เครื่องเล่นเพลง ---------- */
   const Music = (() => {
     const audio = new Audio();
@@ -473,6 +571,7 @@
   /* ---------- เปลี่ยนหน้า ---------- */
   function go(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    $(id).scrollTop = 0;
     if (id === 'gf' || id === 'mom') { Fireworks.start(); Fireworks.burst(6); }
     else Fireworks.stop();
     if (id === 'home') Music.pause();
@@ -487,7 +586,7 @@
   for (let i = 0; i < PASSWORD.length; i++) dotsEl.appendChild(document.createElement('span'));
   ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
     const b = document.createElement('button');
-    b.className = 'key' + (k === '' ? ' empty' : '');
+    b.className = 'kp' + (k === '' ? ' empty' : '');
     b.textContent = k;
     b.addEventListener('click', () => k === '⌫' ? del() : press(k));
     keypad.appendChild(b);
@@ -504,7 +603,7 @@
     if (pin.length === PASSWORD.length) {
       checking = true;
       // เริ่มเพลงทันทีตอนกดถูก (มือถือจะยอมเล่นเสียงเฉพาะตอนที่ผู้ใช้กดเท่านั้น)
-      if (pin === PASSWORD) Music.play();
+      if (pin === PASSWORD) { Music.play(); Sfx.prime(); }
       setTimeout(check, 250);
     }
   }
@@ -573,15 +672,128 @@
     if (onCloseLetter) setTimeout(onCloseLetter, 300);
   });
 
-  /* ---------- ซองจดหมาย (เลื่อนนิ้วเปิด) ---------- */
-  document.querySelectorAll('.envelope').forEach(env => {
-    const flap = env.querySelector('.env-flap'), letter = env.querySelector('.letter'), seal = env.querySelector('.seal');
+  /* ---------- ลูกกุญแจ (SVG) ---------- */
+  function keySVG(i) {
+    return `<svg viewBox="0 0 40 100" aria-hidden="true">
+      <defs><linearGradient id="kg${i}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#c98a12"/>
+      </linearGradient></defs>
+      <rect x="16" y="3" width="8" height="66" rx="3" fill="url(#kg${i})"/>
+      <rect x="22" y="11" width="12" height="6" rx="1.5" fill="url(#kg${i})"/>
+      <rect x="22" y="23" width="9" height="6" rx="1.5" fill="url(#kg${i})"/>
+      <circle cx="20" cy="80" r="14" fill="none" stroke="url(#kg${i})" stroke-width="8"/>
+      <path d="M20 87 C11 80 14 72 20 77 C26 72 29 80 20 87Z" fill="#ff6b9d"/>
+    </svg>`;
+  }
+
+  /* ---------- ซองจดหมาย: ไขกุญแจ + เลื่อนนิ้วเปิด ---------- */
+  document.querySelectorAll('.env-area').forEach((area, i) => {
+    const env = area.querySelector('.envelope');
+    const flap = env.querySelector('.env-flap'), letter = env.querySelector('.letter');
+    const lock = env.querySelector('.padlock'), hole = env.querySelector('.keyhole');
+    const zone = area.querySelector('.key-zone'), key = area.querySelector('.key');
+    const hint = area.querySelector('.swipe-hint'), hintText = area.querySelector('.hint-text');
+    key.innerHTML = keySVG(i);
+
+    /* ===== ลากกุญแจไปไข ===== */
+    let kx = 0, ky = 0, kdrag = null, busy = false;
+    const keyPos = (x, y, ry = 0) =>
+      key.style.transform = `translate(${x}px,${y}px) perspective(300px) rotateY(${ry}deg)`;
+    keyPos(0, 0);
+
+    // ระยะจากปลายกุญแจถึงรูกุญแจ
+    function gap() {
+      const k = key.getBoundingClientRect(), h = hole.getBoundingClientRect();
+      return {
+        dx: (h.left + h.width / 2) - (k.left + k.width / 2),
+        dy: (h.top + h.height / 2) - (k.top + k.height * .03)
+      };
+    }
+
+    key.addEventListener('pointerdown', e => {
+      if (busy) return;
+      e.preventDefault();
+      Sfx.prime();
+      key.setPointerCapture(e.pointerId);
+      key.style.transition = 'none';
+      key.classList.add('dragging');
+      env.classList.add('paused');
+      kdrag = { x: e.clientX - kx, y: e.clientY - ky };
+    });
+    key.addEventListener('pointermove', e => {
+      if (!kdrag) return;
+      kx = e.clientX - kdrag.x;
+      ky = e.clientY - kdrag.y;
+      keyPos(kx, ky);
+      const g = gap();
+      lock.classList.toggle('near', Math.hypot(g.dx, g.dy) < 50);
+    });
+    const keyEnd = () => {
+      if (!kdrag) return;
+      kdrag = null;
+      key.classList.remove('dragging');
+      const g = gap();
+      if (Math.hypot(g.dx, g.dy) < 50) {
+        unlock(g);
+      } else {                                  // ไม่ถึง → เด้งกลับ
+        lock.classList.remove('near');
+        key.style.transition = 'transform .45s cubic-bezier(.3,1.5,.5,1)';
+        kx = 0; ky = 0; keyPos(0, 0);
+        env.classList.remove('paused');
+      }
+    };
+    key.addEventListener('pointerup', keyEnd);
+    key.addEventListener('pointercancel', keyEnd);
+
+    function unlock(g) {
+      busy = true;
+      key.classList.add('used');
+      lock.classList.remove('near', 'wiggle');
+      kx += g.dx; ky += g.dy;
+
+      // 1) ดูดเข้าหารูกุญแจ
+      key.style.transition = 'transform .3s ease-out';
+      keyPos(kx, ky);
+      // 2) เสียบเข้าไป
+      setTimeout(() => {
+        key.style.transition = 'transform .25s ease-in, clip-path .25s ease-in';
+        key.classList.add('inserted');
+        keyPos(kx, ky - 14);
+        Sfx.click();
+      }, 330);
+      // 3) หมุนกุญแจ
+      setTimeout(() => {
+        key.style.transition = 'transform .55s ease-in-out, clip-path .25s';
+        keyPos(kx, ky - 14, 180);
+        Sfx.click();
+      }, 650);
+      // 4) แม่กุญแจเด้งเปิด
+      setTimeout(() => {
+        lock.classList.add('open');
+        Sfx.unlock();
+        if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+      }, 1200);
+      // 5) แม่กุญแจหล่น ริบบิ้นหลุด พลุยิง
+      setTimeout(() => {
+        lock.classList.add('fall');
+        env.classList.add('unlocked');
+        zone.classList.add('gone');
+        Fireworks.burst(3);
+      }, 1650);
+      // 6) พร้อมให้เลื่อนเปิดซอง
+      setTimeout(() => {
+        env.classList.remove('locked', 'paused');
+        hintText.textContent = 'ใช้นิ้วเลื่อนขึ้นเพื่อดึงจดหมายออกมา 💌';
+        hint.classList.remove('nudge'); void hint.offsetWidth; hint.classList.add('nudge');
+      }, 2250);
+    }
+
+    /* ===== เลื่อนนิ้วขึ้นเพื่อดึงจดหมาย ===== */
     let startY = null, p = 0, opened = false, zTimer;
 
     function render(v) {
       flap.style.transform = `rotateX(${v * 180}deg)`;
-      letter.style.transform = `translateY(${-Math.max(0, (v - .35) / .65) * 130}px)`;
-      seal.style.opacity = Math.max(0, 1 - v * 3);
+      letter.style.transform = `translateY(${-Math.max(0, (v - .35) / .65) * 120}px)`;
     }
     function animateTo(t) {
       env.classList.add('animating');
@@ -593,6 +805,14 @@
     }
 
     env.addEventListener('pointerdown', e => {
+      if (env.classList.contains('locked')) {   // ยังไม่ไขกุญแจ → แม่กุญแจสั่น
+        if (!busy) {
+          lock.classList.remove('wiggle'); void lock.offsetWidth; lock.classList.add('wiggle');
+          hint.classList.remove('nudge'); void hint.offsetWidth; hint.classList.add('nudge');
+          if (navigator.vibrate) navigator.vibrate(60);
+        }
+        return;
+      }
       if (opened) return;
       startY = e.clientY;
       env.classList.remove('animating');
