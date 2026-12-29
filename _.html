@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>จดหมายจากกาโต้ 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Mali',sans-serif;color:#fff;overflow:hidden;
+    user-select:none;-webkit-user-select:none;
+    background:radial-gradient(ellipse at top,#3b1d5e 0%,#1a0f2e 55%,#0b0716 100%);
+  }
+
+  /* ---------- ดาว & พลุ ---------- */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.2;
+    animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay)}
+  @keyframes twinkle{50%{opacity:1}}
+  #fireworks{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+  /* ---------- หน้า ---------- */
+  .page{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:24px;text-align:center;
+    opacity:0;visibility:hidden;transform:scale(.96);
+    transition:opacity .6s,transform .6s,visibility .6s}
+  .page.active{opacity:1;visibility:visible;transform:scale(1)}
+
+  .title{font-size:clamp(26px,7vw,40px);font-weight:700;
+    text-shadow:0 0 18px rgba(255,107,157,.7)}
+  .subtitle{margin-top:8px;opacity:.8}
+
+  .back{position:absolute;top:18px;left:18px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);color:#fff;font-family:inherit;font-size:15px;
+    padding:8px 16px;border-radius:999px;cursor:pointer;z-index:3}
+
+  /* ---------- หน้าแรก ---------- */
+  .choices{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+  .choice{width:160px;padding:26px 14px;border-radius:22px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;
+    transition:transform .25s,box-shadow .25s}
+  .choice:hover,.choice:active{transform:translateY(-4px) scale(1.03);
+    box-shadow:0 10px 30px rgba(255,107,157,.4)}
+  .emoji{font-size:48px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .c-title{font-size:20px;font-weight:700}
+  .c-sub{font-size:13px;opacity:.75}
+
+  /* ---------- หน้าใส่รหัส ---------- */
+  .lock-box{width:min(340px,100%);padding:28px 22px;border-radius:24px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .lock-icon{font-size:44px}
+  .lock-box h2{margin:6px 0 10px;font-size:22px}
+  .hint{font-size:15px;background:rgba(255,209,102,.15);border:1px dashed #ffd166;
+    padding:8px 12px;border-radius:12px;color:#ffe7a8}
+  .dots{display:flex;justify-content:center;gap:12px;margin:22px 0 8px}
+  .dots span{width:14px;height:14px;border-radius:50%;border:2px solid #ff9ec0;transition:.2s}
+  .dots span.filled{background:#ff6b9d;border-color:#ff6b9d;box-shadow:0 0 10px #ff6b9d}
+  .msg{min-height:24px;font-size:14px;color:#ffb3cc}
+  .keypad{display:grid;grid-template-columns:repeat(3,68px);gap:14px;justify-content:center;margin-top:10px}
+  .key{width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:24px;cursor:pointer;
+    transition:background .15s,transform .1s}
+  .key:active{background:rgba(255,107,157,.5);transform:scale(.92)}
+  .key.empty{visibility:hidden}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+  /* ---------- เครื่องเล่นเพลง ---------- */
+  .player{display:flex;align-items:center;gap:12px;width:min(340px,100%);margin-top:14px;
+    padding:10px 14px;border-radius:20px;text-align:left;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .disc{width:48px;height:48px;border-radius:50%;flex-shrink:0;position:relative;
+    background:
+      radial-gradient(circle,#fff 0 6%,#ff6b9d 7% 30%,transparent 31%),
+      repeating-radial-gradient(circle,#1a1a1a 0 2px,#2c2c2c 3px 4px);
+    box-shadow:0 3px 10px rgba(0,0,0,.4);
+    animation:spin 4s linear infinite;animation-play-state:paused}
+  .player.playing .disc{animation-play-state:running}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .p-info{flex:1;min-width:0}
+  .p-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-artist{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-bar{height:5px;background:rgba(255,255,255,.2);border-radius:5px;margin-top:7px;cursor:pointer}
+  .p-fill{height:100%;width:0;background:linear-gradient(90deg,#ff9ec0,#ff6b9d);border-radius:5px}
+  .p-btn{width:42px;height:42px;border-radius:50%;border:none;flex-shrink:0;cursor:pointer;
+    background:#ff6b9d;color:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(255,107,157,.5)}
+  .p-btn svg{width:20px;height:20px;fill:#fff}
+  .p-btn.small{width:34px;height:34px;background:rgba(255,255,255,.15);box-shadow:none}
+  .p-btn.small svg{width:16px;height:16px}
+  .player.error .p-title{color:#ffd166}
+
+  /* ---------- ซองจดหมาย ---------- */
+  .letter-title{font-size:clamp(22px,6vw,32px);font-weight:700;text-shadow:0 0 14px rgba(255,107,157,.7)}
+  .env-area{padding-top:140px;display:flex;flex-direction:column;align-items:center;gap:26px}
+  #gf .env-area{padding-top:130px}
+  .envelope{
+    --back:#e58aa6;--front:#f6b3c7;--flap:#f09ab3;
+    position:relative;width:300px;height:200px;touch-action:none;cursor:grab;
+    perspective:900px;animation:float 3s ease-in-out infinite}
+  .envelope.mom{--back:#d99a55;--front:#f5cf98;--flap:#ebb46f}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .env-back{position:absolute;inset:0;background:var(--back);border-radius:10px;
+    box-shadow:0 15px 35px rgba(0,0,0,.4)}
+  .letter{position:absolute;left:16px;right:16px;top:10px;height:180px;z-index:2;
+    background:#fffaf3;border-radius:6px;padding:20px 14px;color:#a0526d;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:600}
+  .letter .big{font-size:30px}
+  .env-front{position:absolute;inset:0;z-index:3;background:var(--front);border-radius:10px;
+    clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+  .env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:4;background:var(--flap);
+    clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center}
+  .seal{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:5;
+    font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));pointer-events:none}
+  .envelope.animating .env-flap,
+  .envelope.animating .letter{transition:transform .5s ease}
+  .envelope.animating .seal{transition:opacity .3s}
+
+  .swipe-hint{font-size:15px;opacity:.9;display:flex;align-items:center;gap:8px}
+  .finger{display:inline-block;font-size:22px;animation:swipeUp 1.4s ease-in-out infinite}
+  @keyframes swipeUp{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+
+  /* ---------- กระดาษจดหมาย ---------- */
+  .modal{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:16px;padding:20px;background:rgba(10,5,20,.55);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    opacity:0;visibility:hidden;transition:.4s}
+  .modal.show{opacity:1;visibility:visible}
+  .paper{width:min(440px,100%);max-height:72vh;overflow-y:auto;touch-action:pan-y;
+    background-color:#fffaf3;
+    background-image:repeating-linear-gradient(transparent 0 31px,#f3d6df 31px 32px);
+    color:#5a3a48;padding:24px 26px;border-radius:12px;text-align:left;
+    line-height:32px;font-size:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);
+    transform:translateY(60px) scale(.85);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
+    user-select:text;-webkit-user-select:text}
+  .modal.show .paper{transform:none}
+  .paper h3{color:#d6457a;font-size:20px;line-height:32px;margin-bottom:0}
+  .paper p{margin-bottom:32px}
+  .paper .sign{text-align:right;font-weight:700;color:#d6457a;margin-bottom:0}
+  .close-btn{background:#ff6b9d;color:#fff;border:none;font-family:inherit;font-size:16px;
+    padding:10px 24px;border-radius:999px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,157,.5)}
+
+  /* ---------- อัลบั้มรูปในจดหมาย ---------- */
+  .scroll-more{text-align:center;color:#d6457a;font-size:14px;margin-top:20px;line-height:1.5;
+    animation:bob 1.6s ease-in-out infinite}
+  .gallery-title{text-align:center;color:#d6457a;font-weight:700;font-size:19px;margin-top:18px}
+  .paper .gallery-hint{text-align:center;font-size:13px;color:#b07a8e;margin:0 0 14px;line-height:1.5}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;line-height:1.4;padding:4px 2px 10px}
+  .polaroid{position:relative;background:#fff;padding:8px 8px 6px;border-radius:3px;cursor:zoom-in;
+    box-shadow:0 5px 14px rgba(0,0,0,.18);transform:rotate(var(--r));transition:transform .25s}
+  .polaroid:active{transform:rotate(0) scale(1.04)}
+  .polaroid::before{content:'';position:absolute;top:-8px;left:50%;width:46px;height:16px;
+    transform:translateX(-50%) rotate(-3deg);background:rgba(255,190,210,.75);border-radius:2px}
+  .polaroid .img{aspect-ratio:1/1;width:100%;overflow:hidden;background:#f9e6ee;
+    display:flex;align-items:center;justify-content:center}
+  .polaroid img{width:100%;height:100%;object-fit:cover;display:block}
+  .polaroid .ph{display:none;flex-direction:column;align-items:center;gap:4px;
+    font-size:12px;color:#c07a93;text-align:center;padding:6px;word-break:break-all}
+  .polaroid .ph b{font-size:28px}
+  .polaroid.missing{cursor:default}
+  .polaroid.missing img{display:none}
+  .polaroid.missing .ph{display:flex}
+  .polaroid figcaption{font-size:13px;text-align:center;color:#8a4a62;margin-top:6px;font-weight:600}
+
+  /* ---------- ดูรูปเต็มจอ ---------- */
+  .lightbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;
+    opacity:0;visibility:hidden;transition:.3s;cursor:zoom-out}
+  .lightbox.show{opacity:1;visibility:visible}
+  .lightbox img{max-width:100%;max-height:76vh;border-radius:6px;border:8px solid #fff;
+    box-shadow:0 10px 40px rgba(0,0,0,.6);transform:scale(.9);transition:transform .3s}
+  .lightbox.show img{transform:none}
+  .lightbox p{font-size:17px;font-weight:600}
+  .lightbox small{opacity:.6}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<canvas id="fireworks"></canvas>
+
+<!-- ===== หน้าแรก ===== -->
+<section class="page active" id="home">
+  <h1 class="title">มีจดหมายมาส่งจ้า 💌</h1>
+  <p class="subtitle">เลือกจดหมายของคุณได้เลย</p>
+  <div class="choices">
+    <button class="choice" data-go="lock">
+      <span class="emoji">💖</span>
+      <span class="c-title">สำหรับแฟน</span>
+      <span class="c-sub">ต้องใส่รหัสก่อนนะ 🔒</span>
+    </button>
+    <button class="choice" data-go="mom">
+      <span class="emoji">🌷</span>
+      <span class="c-title">สำหรับคุณแม่</span>
+      <span class="c-sub">จากใจกาโต้</span>
+    </button>
+  </div>
+</section>
+
+<!-- ===== หน้าใส่รหัส ===== -->
+<section class="page" id="lock">
+  <button class="back" data-go="home">← กลับ</button>
+  <div class="lock-box" id="lockBox">
+    <div class="lock-icon" id="lockIcon">🔒</div>
+    <h2>ใส่รหัสก่อนน้า</h2>
+    <p class="hint">💡 คำใบ้: <b>วันแรกที่กาโต้ทักไปหา</b></p>
+    <div class="dots" id="dots"></div>
+    <p class="msg" id="msg"></p>
+    <div class="keypad" id="keypad"></div>
+  </div>
+</section>
+
+<!-- ===== หน้าแฟน ===== -->
+<section class="page" id="gf">
+  <button class="back" data-go="home">← กลับ</button>
+  <h2 class="letter-title">ถึง ที่รักของกาโต้ 💕</h2>
+
+  <!-- เครื่องเล่นเพลง -->
+  <div class="player" id="player">
+    <div class="disc"></div>
+    <div class="p-info">
+      <div class="p-title" id="pTitle">ชื่อเพลง</div>
+      <div class="p-artist" id="pArtist">ศิลปิน</div>
+      <div class="p-bar" id="pBar"><div class="p-fill" id="pFill"></div></div>
+    </div>
+    <button class="p-btn small" id="pNext" aria-label="เพลงถัดไป">
+      <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+    </button>
+    <button class="p-btn" id="pBtn" aria-label="เล่น/หยุด"></button>
+  </div>
+
+  <div class="env-area">
+    <div class="envelope" data-letter="gf">
+      <div class="env-back"></div>
+      <div class="letter"><div class="big">💌</div>ถึงที่รัก<br>จากกาโต้</div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">💖</div>
+    </div>
+    <div class="swipe-hint"><span class="finger">👆</span> ใช้นิ้วเลื่อนขึ้นเพื่อเปิดจดหมาย</div>
+  </div>
+</section>
+
+<!-- ===== หน้าคุณแม่ ===== -->
+<section class="page" id="mom">
+  <button class="back" data-go="home">← กลับ</button>
+  <h2 class="letter-title">ถึง คุณแม่ 🌷</h2>
+  <div class="env-area">
+    <div class="envelope mom" data-letter="mom">
+      <div class="env-back"></div>
+      <div class="letter"><div class="big">💐</div>ถึงคุณแม่<br>จากกาโต้</div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">🌷</div>
+    </div>
+    <div class="swipe-hint"><span class="finger">👆</span> ใช้นิ้วเลื่อนขึ้นเพื่อเปิดจดหมาย</div>
+  </div>
+</section>
+
+<!-- ===== กระดาษจดหมาย ===== -->
+<div class="modal" id="modal">
+  <div class="paper" id="paper"></div>
+  <button class="close-btn" id="closeBtn">ปิดจดหมาย 💌</button>
+</div>
+
+<!-- ===== ดูรูปเต็มจอ ===== -->
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+  <small>แตะเพื่อปิด</small>
+</div>
+
+<!-- ✏️ แก้ข้อความจดหมายได้ตรงนี้ -->
+<template id="tpl-gf">
+  <h3>ถึง ที่รักของกาโต้ 💕</h3>
+  <p>ขอบคุณที่เข้ามาเป็นส่วนหนึ่งในชีวิตของเค้านะ ตั้งแต่วันแรกที่เค้าทักไปหา จนถึงวันนี้ ทุก ๆ วันมีความหมายมากขึ้นเพราะมีเทอ</p>
+  <p>ขอให้เทอมีความสุขมาก ๆ สุขภาพแข็งแรง ไม่เจ็บไม่ป่วย ทำอะไรก็ขอให้สำเร็จ สมหวังในทุกเรื่องที่ตั้งใจ ถ้าวันไหนเหนื่อยหรือท้อ ขอให้รู้ไว้ว่ายังมีเค้าอยู่ข้าง ๆ เสมอนะ</p>
+  <p>เค้าจะดูแลเทอให้ดีที่สุด และอยากอยู่ด้วยกันแบบนี้ไปนาน ๆ เลย</p>
+  <p>รักเทอที่สุดเลย 💖</p>
+  <p class="sign">— กาโต้</p>
+</template>
+
+<template id="tpl-mom">
+  <h3>เรียน คุณแม่ที่เคารพ 🌷</h3>
+  <p>กาโต้ขอบพระคุณคุณแม่มาก ๆ นะครับ ที่ใจดีและเอ็นดูกาโต้มาตลอด และขอบคุณที่เลี้ยงดูลูกสาวให้เป็นคนน่ารักและอบอุ่นขนาดนี้ครับ</p>
+  <p>ขอให้คุณแม่มีสุขภาพแข็งแรง ไม่เจ็บไม่ป่วย มีความสุขกายสุขใจทุกวัน คิดสิ่งใดขอให้สมปรารถนาทุกประการครับ</p>
+  <p>กาโต้สัญญาว่าจะดูแลลูกสาวของคุณแม่ให้ดีที่สุดครับ 🙏</p>
+  <p class="sign">ด้วยความเคารพรัก<br>กาโต้</p>
+</template>
+
+<script>
+  /* =====================================================
+     ✏️ ตั้งค่าตรงนี้
+     ===================================================== */
+  const PASSWORD = '201169';   // 🔑 รหัสผ่าน
+
+  // 🎵 เพลง (วางไฟล์ไว้โฟลเดอร์เดียวกับ index.html) ใส่ได้หลายเพลง
+  const SONGS = [
+    { src: 'song.mp3', title: 'คู่กัน', artist: 'Scrubb' },
+    // { src: 'song2.mp3', title: 'เพลงที่ 2', artist: 'ศิลปิน' },
+  ];
+
+  // 📸 รูป (วางไฟล์ไว้โฟลเดอร์เดียวกับ index.html) เพิ่ม/ลดได้ตามใจ
+  const PHOTOS = [
+    { src: 'photo1.jpg', caption: 'วันแรกที่เจอกัน 💕' },
+    { src: 'photo2.jpg', caption: 'ของชิ้นแรกที่กาโต้ให้' },
+    { src: 'photo3.jpg', caption: 'ยิ้มของเทอ 🥰' },
+    { src: 'photo4.jpg', caption: 'รักเทอที่สุดเลย 💖' },
+  ];
+  /* ===================================================== */
+
+  const $ = id => document.getElementById(id);
+
+  /* ---------- ดาว ---------- */
+  const starBox = $('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    const z = Math.random() * 2 + 1;
+    s.className = 'star';
+    s.style.cssText = `width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*3}s;--delay:${Math.random()*3}s`;
+    starBox.appendChild(s);
+  }
+
+  /* ---------- พลุ ---------- */
+  const Fireworks = (() => {
+    const c = $('fireworks'), ctx = c.getContext('2d');
+    const G = 0.06;
+    const COLORS = ['#ff6b9d','#ffd166','#7bdff2','#c39bff','#ff9f68','#9cf6a3','#ffffff','#ff4d6d'];
+    let W, H, rockets = [], parts = [], running = false, loopOn = false;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+
+    function resize() {
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      c.width = W * d; c.height = H * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    addEventListener('resize', resize); resize();
+
+    function launch() {
+      const x = rand(W * .15, W * .85), ty = rand(H * .1, H * .4);
+      rockets.push({ x, y: H, px: x, py: H, vx: rand(-1, 1), vy: -Math.sqrt(2 * G * (H - ty)), color: pick(COLORS) });
+      ensureLoop();
+    }
+
+    function explode(r) {
+      const c1 = r.color, c2 = pick(COLORS);
+      if (Math.random() < .3) {               // พลุรูปหัวใจ
+        const n = 90, s = rand(.22, .3);
+        for (let i = 0; i < n; i++) {
+          const t = i / n * Math.PI * 2;
+          const hx = 16 * Math.sin(t) ** 3;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          parts.push({ x: r.x, y: r.y, vx: hx * s, vy: hy * s, a: 1, decay: rand(.010, .014), color: i % 2 ? c1 : c2, size: 2.2, grav: .02 });
+        }
+      } else {                                 // พลุวงกลม
+        const n = Math.floor(rand(70, 110)), sp = rand(3, 5.5);
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2, v = Math.sqrt(Math.random()) * sp;
+          parts.push({ x: r.x, y: r.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, a: 1, decay: rand(.010, .02), color: Math.random() < .7 ? c1 : c2, size: rand(1.5, 2.6), grav: G * .6 });
+        }
+      }
+    }
+
+    function frame() {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,.2)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (running && Math.random() < .035) launch();
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.px = r.x; r.py = r.y;
+        r.x += r.vx; r.y += r.vy; r.vy += G;
+        ctx.strokeStyle = r.color; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(r.px, r.py + 6); ctx.lineTo(r.x, r.y); ctx.stroke();
+        if (r.vy >= -0.5) { explode(r); rockets.splice(i, 1); }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.vx *= .97; p.vy = p.vy * .97 + p.grav;
+        p.x += p.vx; p.y += p.vy; p.a -= p.decay;
+        if (p.a <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.a; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (running || rockets.length || parts.length) requestAnimationFrame(frame);
+      else { loopOn = false; ctx.clearRect(0, 0, W, H); }
+    }
+    function ensureLoop() { if (!loopOn) { loopOn = true; requestAnimationFrame(frame); } }
+
+    return {
+      start() { running = true; ensureLoop(); },
+      stop() { running = false; },
+      burst(n = 5) { for (let i = 0; i < n; i++) setTimeout(launch, i * 220); }
+    };
+  })();
+
+  /* ---------- เครื่องเล่นเพลง ---------- */
+  const Music = (() => {
+    const audio = new Audio();
+    audio.preload = 'auto';
+    const player = $('player'), btn = $('pBtn'), fill = $('pFill');
+    const tEl = $('pTitle'), aEl = $('pArtist'), bar = $('pBar'), nextBtn = $('pNext');
+    const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    let idx = 0, fadeTimer;
+
+    if (SONGS.length < 2) nextBtn.style.display = 'none';
+
+    function load(i) {
+      idx = (i + SONGS.length) % SONGS.length;
+      const s = SONGS[idx];
+      player.classList.remove('error');
+      audio.src = s.src;
+      audio.loop = SONGS.length === 1;
+      tEl.textContent = s.title;
+      aEl.textContent = s.artist;
+      fill.style.width = '0';
+    }
+    function fadeIn() {
+      clearInterval(fadeTimer);
+      try { audio.volume = 0; } catch (e) {}
+      fadeTimer = setInterval(() => {
+        try { audio.volume = Math.min(1, audio.volume + .05); } catch (e) {}
+        if (audio.volume >= 1) clearInterval(fadeTimer);
+      }, 100);
+    }
+    function play() {
+      fadeIn();
+      const pr = audio.play();
+      if (pr) pr.catch(() => {});
+    }
+    function pause() { audio.pause(); }
+
+    audio.addEventListener('play',  () => { player.classList.add('playing');    btn.innerHTML = ICON_PAUSE; });
+    audio.addEventListener('pause', () => { player.classList.remove('playing'); btn.innerHTML = ICON_PLAY; });
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    });
+    audio.addEventListener('ended', () => { if (SONGS.length > 1) { load(idx + 1); play(); } });
+    audio.addEventListener('error', () => {
+      player.classList.add('error');
+      tEl.textContent = 'ยังไม่พบไฟล์เพลง 🎵';
+      aEl.textContent = `วางไฟล์ ${SONGS[idx].src} ไว้โฟลเดอร์เดียวกันนะ`;
+    });
+
+    btn.innerHTML = ICON_PLAY;
+    btn.addEventListener('click', () => audio.paused ? play() : pause());
+    nextBtn.addEventListener('click', () => { load(idx + 1); play(); });
+    bar.addEventListener('click', e => {
+      if (!audio.duration) return;
+      const r = bar.getBoundingClientRect();
+      audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+    });
+
+    load(0);
+    return { play, pause };
+  })();
+
+  /* ---------- เปลี่ยนหน้า ---------- */
+  function go(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    if (id === 'gf' || id === 'mom') { Fireworks.start(); Fireworks.burst(6); }
+    else Fireworks.stop();
+    if (id === 'home') Music.pause();
+    if (id === 'lock') resetPin();
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  /* ---------- ใส่รหัส ---------- */
+  const dotsEl = $('dots'), msgEl = $('msg'), lockBox = $('lockBox'), lockIcon = $('lockIcon'), keypad = $('keypad');
+  let pin = '', checking = false;
+
+  for (let i = 0; i < PASSWORD.length; i++) dotsEl.appendChild(document.createElement('span'));
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'key' + (k === '' ? ' empty' : '');
+    b.textContent = k;
+    b.addEventListener('click', () => k === '⌫' ? del() : press(k));
+    keypad.appendChild(b);
+  });
+
+  function updateDots() {
+    [...dotsEl.children].forEach((d, i) => d.classList.toggle('filled', i < pin.length));
+  }
+  function resetPin() { pin = ''; checking = false; msgEl.textContent = ''; lockIcon.textContent = '🔒'; updateDots(); }
+  function del() { if (checking) return; pin = pin.slice(0, -1); updateDots(); }
+  function press(d) {
+    if (checking || pin.length >= PASSWORD.length) return;
+    pin += d; msgEl.textContent = ''; updateDots();
+    if (pin.length === PASSWORD.length) {
+      checking = true;
+      // เริ่มเพลงทันทีตอนกดถูก (มือถือจะยอมเล่นเสียงเฉพาะตอนที่ผู้ใช้กดเท่านั้น)
+      if (pin === PASSWORD) Music.play();
+      setTimeout(check, 250);
+    }
+  }
+  function check() {
+    if (pin === PASSWORD) {
+      lockIcon.textContent = '🔓';
+      msgEl.textContent = 'ถูกต้องงง! 💖';
+      setTimeout(() => go('gf'), 700);
+    } else {
+      lockBox.classList.add('shake');
+      if (navigator.vibrate) navigator.vibrate(200);
+      msgEl.textContent = 'ยังไม่ถูกน้า ลองนึกดี ๆ 🥺';
+      setTimeout(() => { lockBox.classList.remove('shake'); pin = ''; checking = false; updateDots(); }, 500);
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (!$('lock').classList.contains('active')) return;
+    if (/^\d$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') del();
+  });
+
+  /* ---------- อัลบั้มรูป ---------- */
+  function galleryHTML() {
+    if (!PHOTOS.length) return '';
+    const rots = [-4, 3, -2, 4, -3, 2];
+    return `
+      <div class="scroll-more">👇 เลื่อนลงดูรูปของเราด้วยน้า</div>
+      <p class="gallery-title">📸 ความทรงจำของเรา</p>
+      <p class="gallery-hint">แตะที่รูปเพื่อดูใหญ่ ๆ</p>
+      <div class="gallery">
+        ${PHOTOS.map((p, i) => `
+          <figure class="polaroid" style="--r:${rots[i % rots.length]}deg" data-i="${i}">
+            <div class="img">
+              <img src="${p.src}" alt="" loading="lazy" onerror="this.closest('.polaroid').classList.add('missing')">
+              <div class="ph"><b>📷</b>ใส่รูปตรงนี้<br>${p.src}</div>
+            </div>
+            <figcaption>${p.caption}</figcaption>
+          </figure>`).join('')}
+      </div>`;
+  }
+
+  const lightbox = $('lightbox'), lbImg = $('lbImg'), lbCap = $('lbCap');
+  lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+
+  /* ---------- กระดาษจดหมาย ---------- */
+  const modal = $('modal'), paper = $('paper');
+  let onCloseLetter = null;
+  function openLetter(type, onClose) {
+    paper.innerHTML = $('tpl-' + type).innerHTML;
+    if (type === 'gf') paper.insertAdjacentHTML('beforeend', galleryHTML());
+    paper.scrollTop = 0;
+    onCloseLetter = onClose;
+    modal.classList.add('show');
+    Fireworks.burst(4);
+  }
+  paper.addEventListener('click', e => {
+    const pol = e.target.closest('.polaroid');
+    if (!pol || pol.classList.contains('missing')) return;
+    const p = PHOTOS[pol.dataset.i];
+    lbImg.src = p.src;
+    lbCap.textContent = p.caption;
+    lightbox.classList.add('show');
+  });
+  $('closeBtn').addEventListener('click', () => {
+    modal.classList.remove('show');
+    if (onCloseLetter) setTimeout(onCloseLetter, 300);
+  });
+
+  /* ---------- ซองจดหมาย (เลื่อนนิ้วเปิด) ---------- */
+  document.querySelectorAll('.envelope').forEach(env => {
+    const flap = env.querySelector('.env-flap'), letter = env.querySelector('.letter'), seal = env.querySelector('.seal');
+    let startY = null, p = 0, opened = false, zTimer;
+
+    function render(v) {
+      flap.style.transform = `rotateX(${v * 180}deg)`;
+      letter.style.transform = `translateY(${-Math.max(0, (v - .35) / .65) * 130}px)`;
+      seal.style.opacity = Math.max(0, 1 - v * 3);
+    }
+    function animateTo(t) {
+      env.classList.add('animating');
+      letter.style.transitionDelay = t === 1 ? '.25s' : '0s';
+      flap.style.transitionDelay = t === 1 ? '0s' : '.3s';
+      clearTimeout(zTimer);
+      zTimer = setTimeout(() => flap.style.zIndex = t === 1 ? 1 : 4, t === 1 ? 250 : 550);
+      p = t; render(t);
+    }
+
+    env.addEventListener('pointerdown', e => {
+      if (opened) return;
+      startY = e.clientY;
+      env.classList.remove('animating');
+      env.setPointerCapture(e.pointerId);
+    });
+    env.addEventListener('pointermove', e => {
+      if (startY === null) return;
+      p = Math.min(1, Math.max(0, (startY - e.clientY) / 180));
+      render(p);
+      flap.style.zIndex = p > .5 ? 1 : 4;
+    });
+    const end = () => {
+      if (startY === null) return;
+      startY = null;
+      if (p > .45) {
+        opened = true;
+        animateTo(1);
+        setTimeout(() => openLetter(env.dataset.letter, () => { opened = false; animateTo(0); }), 900);
+      } else animateTo(0);
+    };
+    env.addEventListener('pointerup', end);
+    env.addEventListener('pointercancel', end);
+  });
+</script>
+</body>
+</html>
