@@ -610,9 +610,6 @@
   // 🎆 ตัวหนังสือที่พลุรวมตัวเป็น
   const NEW_YEAR = { line1: 'HAPPY NEW YEAR', line2: '2027' };
 
-  // 🔊 ปิดเสียงพลุทั้งหมด (vol = 0)
-  const PAGE_FIREWORK_VOLUME = 0;
-
   // 🎵 เพลงสำหรับหน้าแฟน
   const SONGS = [
     { src: 'song.mp3', title: 'คู่กัน', artist: 'Scrubb' },
@@ -656,23 +653,16 @@
   })();
 
   /* =====================================================
-     🔊 ปิดเสียงเอฟเฟกต์พลุทั้งหมด
-     ===================================================== */
-  const SFX = {
-    init() {}, boom() {}, launch() {}, crackle() {}, fuse() { return () => {}; }
-  };
-
-  /* =====================================================
-     🎆 พลุ (แสดงผลภาพอย่างเดียว ไม่มีเสียง)
+     🎆 พลุ (แสดงผลภาพอย่างเดียว ปราศจากเสียง 100%)
      ===================================================== */
   const FX = (() => {
     const c = $('fireworks'), ctx = c.getContext('2d'), flashEl = $('skyflash');
-    const RG = .07, MAX = 1500;
+    const RG = .07, MAX = 1000;
     const PALS = [['#ff6b9d','#ffc2d9'],['#ffd166','#fff1b8'],['#7bdff2','#e0f9ff'],['#c39bff','#efe2ff'],
                   ['#ff9f68','#ffe0c7'],['#9cf6a3','#e6ffe8'],['#ff4d6d','#ffd6de'],['#ffffff','#ffe9a3']];
     const TYPES = ['peony','peony','chrys','chrys','willow','ring','crackle','double','heart','palm'];
     let W = 0, H = 0, sc = 1, rockets = [], parts = [], texts = [];
-    let loopOn = false, flash = 0, vol = 0;
+    let loopOn = false, flash = 0;
 
     function resize() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -683,7 +673,7 @@
     addEventListener('resize', resize); resize();
 
     const P = (x, y, vx, vy, o) => Object.assign({ x, y, px: x, py: y, vx, vy, drag: .975, grav: .045, a: 1,
-      decay: rand(.011, .016), color: '#fff', size: 2, flicker: false, trail: null, crackle: false }, o);
+      decay: rand(.015, .022), color: '#fff', size: 2 }, o);
     const add = p => { if (parts.length < MAX) parts.push(p); };
 
     function launch(o = {}) {
@@ -706,46 +696,45 @@
         }
       };
       switch (r.type) {
-        case 'peony':  sphere(110 * sz, rand(5, 6.5) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.6) })); break;
-        case 'chrys':  sphere(120 * sz, rand(5.5, 7) * sz, () => ({ color: c2, trail: c1, decay: rand(.008, .012) })); break;
-        case 'willow': sphere(90, rand(3.5, 4.8), () => ({ color: '#ffcf6e', trail: '#ffb347', drag: .955, grav: .03, decay: rand(.0045, .007), size: 1.8 })); break;
-        case 'crackle': sphere(90, rand(4.5, 6), () => ({ color: '#fff1c1', flicker: true, crackle: true, size: 1.8 })); break;
+        case 'peony':  sphere(80 * sz, rand(5, 6) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.4) })); break;
+        case 'chrys':  sphere(90 * sz, rand(5.5, 6.5) * sz, () => ({ color: c2, size: rand(1.6, 2.2) })); break;
+        case 'willow': sphere(70, rand(3.5, 4.5), () => ({ color: '#ffcf6e', drag: .955, grav: .03, decay: rand(.012, .018), size: 1.6 })); break;
+        case 'crackle': sphere(70, rand(4.5, 5.5), () => ({ color: '#fff1c1', size: 1.6 })); break;
         case 'double':
-          sphere(90, rand(5.5, 6.5), () => ({ color: c1, size: 2.2 }));
-          sphere(60, rand(2.5, 3.2), () => ({ color: c2 })); break;
+          sphere(70, rand(5, 6), () => ({ color: c1, size: 2 }));
+          sphere(40, rand(2.5, 3), () => ({ color: c2 })); break;
         case 'ring': {
-          const n = 80, S = rand(5, 6) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
+          const n = 60, S = rand(5, 5.5) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
           for (let i = 0; i < n; i++) {
             const a = i / n * Math.PI * 2, vx = Math.cos(a) * S, vy = Math.sin(a) * S * tilt;
             add(P(x, y, vx * Math.cos(rot) - vy * Math.sin(rot), vx * Math.sin(rot) + vy * Math.cos(rot),
-              { color: c1, size: 2.3, decay: rand(.012, .015) }));
+              { color: c1, size: 2, decay: rand(.015, .02) }));
           }
-          sphere(25, 1.5, () => ({ color: c2, size: 1.6 })); break;
+          break;
         }
         case 'heart': {
-          const n = 90, s = rand(.24, .3) * sc;
+          const n = 70, s = rand(.22, .26) * sc;
           for (let i = 0; i < n; i++) {
             const t = i / n * Math.PI * 2;
             const hx = 16 * Math.sin(t) ** 3;
             const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-            add(P(x, y, hx * s, hy * s, { color: i % 2 ? c1 : c2, size: 2.3, grav: .015, drag: .965, decay: rand(.01, .013) }));
+            add(P(x, y, hx * s, hy * s, { color: i % 2 ? c1 : c2, size: 2, grav: .015, drag: .965, decay: rand(.015, .02) }));
           }
           break;
         }
         case 'palm': {
-          const arms = Math.floor(rand(7, 10));
+          const arms = Math.floor(rand(6, 9));
           for (let k = 0; k < arms; k++) {
             const a = k / arms * Math.PI * 2 + rand(-.1, .1);
-            for (let j = 0; j < 5; j++) {
-              const sp = rand(3.5, 6.5) * sc;
-              add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#ffd88a', trail: '#ff9a3c', size: 2.6, grav: .05, decay: rand(.009, .013) }));
+            for (let j = 0; j < 4; j++) {
+              const sp = rand(3.5, 6) * sc;
+              add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#ffd88a', size: 2.2, grav: .05, decay: rand(.015, .02) }));
             }
           }
           break;
         }
         case 'text':
-          sphere(180, 7.5, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', trail: '#ffb347', decay: rand(.007, .011), size: 2.2 }));
-          sphere(100, 4, () => ({ color: '#ff9ec0', flicker: true, crackle: true, size: 1.8 }));
+          sphere(140, 7, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', decay: rand(.01, .015), size: 2 }));
           break;
       }
       flash = Math.min(.9, flash + (r.type === 'text' ? .9 : .35 * sz));
@@ -764,34 +753,34 @@
       const y1 = Math.max(70, H * .17), y2 = y1 + s1 * .55 + s2 * .62;
       o.font = font(s1); o.fillText(NEW_YEAR.line1, W / 2, y1);
       o.font = font(s2); o.fillText(NEW_YEAR.line2, W / 2, y2);
-      const step = Math.max(3, Math.round(s1 / 10)), split = y1 + s1 * .6;
+      const step = Math.max(4, Math.round(s1 / 8)), split = y1 + s1 * .6;
       const data = o.getImageData(0, 0, W, H).data;
       texts = [];
       for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
         if (data[(y * W + x) * 4 + 3] < 128) continue;
-        const ang = Math.random() * Math.PI * 2, sp = rand(1, 9);
+        const ang = Math.random() * Math.PI * 2, sp = rand(1, 8);
         const color = Math.random() < .12 ? '#ffffff'
           : y < split ? pick(['#ff9ec0', '#ffc2d9', '#ff6b9d']) : pick(['#ffd166', '#ffe9a3', '#ffb347']);
         texts.push({ x: bx, y: by, px: bx, py: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-          tx: x, ty: y, t: 0, hold: rand(16, 34), size: step * .65, color, free: false, a: 1, decay: 0 });
+          tx: x, ty: y, t: 0, hold: rand(16, 30), size: step * .65, color, free: false, a: 1, decay: 0 });
       }
       ensureLoop();
       return y2 + s2 * .55;
     }
     function releaseText() {
-      texts.forEach(p => { p.free = true; p.vx = rand(-.8, .8); p.vy = rand(-1.6, .4); p.a = 1; p.decay = rand(.006, .013); });
+      texts.forEach(p => { p.free = true; p.vx = rand(-.8, .8); p.vy = rand(-1.6, .4); p.a = 1; p.decay = rand(.01, .02); });
       ensureLoop();
     }
 
     function frame() {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.px = r.x; r.py = r.y; r.x += r.vx; r.y += r.vy; r.vy += RG;
-        ctx.globalAlpha = 1; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.2;
+        ctx.globalAlpha = 1; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(r.px, r.py); ctx.lineTo(r.x, r.y); ctx.stroke();
         if (r.vy >= -.4) { rockets.splice(i, 1); explode(r); }
       }
@@ -810,13 +799,13 @@
         const p = texts[i]; let al;
         p.px = p.x; p.py = p.y; p.t++;
         if (p.free) {
-          p.vx *= .985; p.vy = p.vy * .985 + .035; p.x += p.vx; p.y += p.vy; p.a -= p.decay;
+          p.vx *= .98; p.vy = p.vy * .98 + .03; p.x += p.vx; p.y += p.vy; p.a -= p.decay;
           if (p.a <= 0) { texts[i] = texts[texts.length - 1]; texts.pop(); continue; }
           al = p.a * .7;
         } else if (p.t < p.hold) {
-          p.vx *= .92; p.vy = p.vy * .92 + .03; p.x += p.vx; p.y += p.vy; al = .7;
+          p.vx *= .9; p.vy = p.vy * .9 + .03; p.x += p.vx; p.y += p.vy; al = .7;
         } else {
-          const k = Math.min(.16, (p.t - p.hold) * .005);
+          const k = Math.min(.18, (p.t - p.hold) * .006);
           p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
           const d = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y);
           al = d > 3 ? .6 : .2;
@@ -825,7 +814,7 @@
         ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
       }
 
-      if (flash > .01) { flash *= .88; flashEl.style.opacity = flash; }
+      if (flash > .01) { flash *= .85; flashEl.style.opacity = flash; }
       else if (flash) { flash = 0; flashEl.style.opacity = 0; }
 
       ctx.globalAlpha = 1;
@@ -840,17 +829,16 @@
 
     return {
       launch, text, releaseText,
-      burst(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => launch(), i * 220); },
+      burst(n = 3) { for (let i = 0; i < n; i++) setTimeout(() => launch(), i * 250); },
       finale(ms) {
-        for (let i = 0; i < 5; i++)
-          setTimeout(() => launch({ x: W * (.15 + .175 * i), type: pick(['willow', 'chrys', 'peony', 'crackle']) }), 200 + i * 180);
+        for (let i = 0; i < 4; i++)
+          setTimeout(() => launch({ x: W * (.2 + .2 * i), type: pick(['willow', 'chrys', 'peony']) }), 200 + i * 200);
       },
-      sparkle(x, y, n = 3, pw = 1) {
+      sparkle(x, y, n = 2, pw = 1) {
         for (let i = 0; i < n; i++)
-          add(P(x, y, rand(-1.5, 1.5) * pw, rand(-2.6, .4) * pw, { color: pick(['#fff3b0', '#ffd166', '#ff9a2e']), size: 1.4, decay: rand(.035, .07), grav: .09, drag: .97 }));
+          add(P(x, y, rand(-1.2, 1.2) * pw, rand(-2, .4) * pw, { color: pick(['#fff3b0', '#ffd166']), size: 1.2, decay: .04 }));
         ensureLoop();
-      },
-      setVolume(v) { vol = v; }
+      }
     };
   })();
 
@@ -923,7 +911,7 @@
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     $(id).scrollTop = 0;
     $('skyline').classList.toggle('hide', id !== 'intro');
-    if (id === 'gf' || id === 'mom') { FX.setVolume(PAGE_FIREWORK_VOLUME); FX.burst(4); }
+    if (id === 'gf' || id === 'mom') { FX.burst(3); }
     
     if (id === 'gf') {
       Music.play();
@@ -992,13 +980,13 @@
       match.classList.add('used');
 
       spark.classList.add('on');
-      const t0 = performance.now(), dur = 2300;
+      const t0 = performance.now(), dur = 2000;
       (function step(now) {
         const k = Math.min(1, (now - t0) / dur), len = L * (1 - k);
         path.style.strokeDasharray = `${len} ${L}`;
         const p = path.getPointAtLength(len);
         spark.style.left = p.x + 'px'; spark.style.top = p.y + 'px';
-        const s = scr(p); FX.sparkle(s.x, s.y, 3);
+        const s = scr(p); FX.sparkle(s.x, s.y, 2);
         if (k < 1) requestAnimationFrame(step);
         else { fire(); }
       })(t0);
@@ -1008,14 +996,14 @@
       spark.classList.remove('on');
       tube.classList.add('fire');
       const r = tube.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top;
-      FX.sparkle(x, y, 40, 2.2);
+      FX.sparkle(x, y, 30, 2);
       FX.launch({
         x, y, tx: innerWidth / 2, ty: innerHeight * .3, type: 'text', pal: ['#ffd166', '#ffffff'], size: 1.2,
         onBurst: (bx, by) => {
           const bottom = FX.text(bx, by);
           ny.style.top = Math.min(bottom + 30, innerHeight - 230) + 'px';
-          FX.finale(7000);
-          setTimeout(() => ny.classList.add('show'), 2300);
+          FX.finale(5000);
+          setTimeout(() => ny.classList.add('show'), 2000);
         }
       });
       setTimeout(() => launcher.classList.add('spent'), 700);
@@ -1095,7 +1083,7 @@
     paper.scrollTop = 0;
     onCloseLetter = onClose;
     modal.classList.add('show');
-    FX.burst(4);
+    FX.burst(2);
   }
   paper.addEventListener('click', e => {
     const pol = e.target.closest('.polaroid');
@@ -1209,7 +1197,7 @@
         vm.style.display = 'none'; hint.style.display = 'none';
         stage.classList.add('show');
         petals(30);
-        FX.burst(3);
+        FX.burst(2);
       }, 550);
     });
   })();
@@ -1296,7 +1284,7 @@
       }, 1200);
       setTimeout(() => {
         lock.classList.add('fall'); env.classList.add('unlocked'); zone.classList.add('gone');
-        FX.burst(3);
+        FX.burst(2);
       }, 1650);
       setTimeout(() => {
         env.classList.remove('locked', 'paused');
