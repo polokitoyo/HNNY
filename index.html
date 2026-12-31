@@ -727,13 +727,6 @@
         // 1) เสียงแตก "แป๊ะ"
         const c = noise(white, t, .05), ch = filt('highpass', 900), cg = a.createGain();
         env(cg, t, 1.1, .001, .035); c.connect(ch); ch.connect(cg); cg.connect(air);
-
-        // 2) ตัวเสียงระเบิด "ตูม"
-        const b = noise(white, t, 2), bl = filt('lowpass', 4500, .9), bg = a.createGain();
-        bl.frequency.setValueAtTime(4500, t);
-        bl.frequency.exponentialRampToValueAtTime(700, t + .06);
-        bl.frequency.exponentialRampToValueAtTime(120, t + 1.6);
-        env(bg, t, 1.3, .003, 1.4); b.connect(bl); bl.connect(bg); bg.connect(air);
       },
 
       // 🚀 เสียงพลุพุ่งขึ้น
