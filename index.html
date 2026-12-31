@@ -610,8 +610,8 @@
   // 🎆 ตัวหนังสือที่พลุรวมตัวเป็น
   const NEW_YEAR = { line1: 'HAPPY NEW YEAR', line2: '2027' };
 
-  // 🔊 ความดังเสียงพลุ (0.35 = กำลังดี)
-  const PAGE_FIREWORK_VOLUME = 0.35;
+  // 🔊 ปิดเสียงพลุทั้งหมด (vol = 0)
+  const PAGE_FIREWORK_VOLUME = 0;
 
   // 🎵 เพลงสำหรับหน้าแฟน
   const SONGS = [
@@ -656,138 +656,23 @@
   })();
 
   /* =====================================================
-     🔊 เสียงพลุสมจริง
+     🔊 ปิดเสียงเอฟเฟกต์พลุทั้งหมด
      ===================================================== */
-  const SFX = (() => {
-    let ac = null, master, comp, revIn, white, brown, curve;
-    const recent = {};
-    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    const resume = () => { try { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
-
-    function makeIR(sec) {
-      const rate = ac.sampleRate, len = Math.floor(rate * sec), buf = ac.createBuffer(2, len, rate);
-      for (let c = 0; c < 2; c++) {
-        const d = buf.getChannelData(c);
-        for (let i = 0; i < len; i++) {
-          const t = i / rate;
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * Math.min(1, t / .03) * .55;
-        }
-      }
-      return buf;
-    }
-
-    function makeNoise() {
-      const len = ac.sampleRate * 3;
-      white = ac.createBuffer(1, len, ac.sampleRate);
-      brown = ac.createBuffer(1, len, ac.sampleRate);
-      const w = white.getChannelData(0), b = brown.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        w[i] = Math.random() * 2 - 1;
-        last = (last + .02 * w[i]) / 1.02;
-        b[i] = last * 3.5;
-      }
-    }
-
-    function init() {
-      if (ac) { if (ac.state === 'suspended') resume(); return ac; }
-      const A = window.AudioContext || window.webkitAudioContext;
-      if (!A) return null;
-      try {
-        ac = new A();
-        comp = ac.createDynamicsCompressor();
-        comp.threshold.value = -16; comp.ratio.value = 6;
-        master = ac.createGain(); master.gain.value = .95;
-        master.connect(comp); comp.connect(ac.destination);
-        const conv = ac.createConvolver(), rlp = ac.createBiquadFilter(), rg = ac.createGain();
-        conv.buffer = makeIR(3.8); rlp.type = 'lowpass'; rlp.frequency.value = 2200; rg.gain.value = .9;
-        revIn = ac.createGain(); revIn.connect(conv); conv.connect(rlp); rlp.connect(rg); rg.connect(comp);
-        makeNoise();
-        const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050);
-        s.connect(ac.destination); s.start(0);
-        if (ac.state === 'suspended') resume();
-      } catch (e) { ac = null; }
-      return ac;
-    }
-
-    const live = () => (ac && ac.state === 'running') ? ac : null;
-    function ok(key, ms, max) {
-      const now = performance.now();
-      const arr = recent[key] = (recent[key] || []).filter(t => now - t < ms);
-      if (arr.length >= max) return false;
-      arr.push(now); return true;
-    }
-    function filt(type, f, q = .7) {
-      const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
-    }
-    function noise(buf, t, dur) {
-      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
-      s.start(t, Math.random() * 2); s.stop(t + dur + .05); return s;
-    }
-    function bus(pan = 0, wet = .3) {
-      let p;
-      if (ac.createStereoPanner) { p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); }
-      else p = ac.createGain();
-      p.connect(master);
-      if (wet > 0) { const w = ac.createGain(); w.gain.value = wet; p.connect(w); w.connect(revIn); }
-      return p;
-    }
-
-    return {
-      init,
-      boom(v = 1, o = {}) {
-        const a = live(); if (!a || !ok('boom', 450, 4)) return;
-        const dist = clamp(o.dist ?? .4, 0, 1), t = a.currentTime + .05 + dist * .5;
-        const air = filt('lowpass', 11000 - dist * 7000, .5), g0 = ac.createGain();
-        g0.gain.value = v * .7 * (1 - dist * .45); air.connect(g0); g0.connect(bus(o.pan, .45));
-        const b = noise(white, t, 2), bl = filt('lowpass', 4500, .9), bg = ac.createGain();
-        bl.frequency.setValueAtTime(4500, t); bl.frequency.exponentialRampToValueAtTime(120, t + 1.6);
-        env(bg, t, 1.3, .003, 1.4); b.connect(bl); bl.connect(bg); bg.connect(air);
-      },
-      launch(v = 1, whistle = false, o = {}) {
-        const a = live(); if (!a || !ok('launch', 350, 3)) return;
-        const t = a.currentTime, dur = clamp(o.dur ?? 1.2, .6, 2.5);
-        const g0 = ac.createGain(); g0.gain.value = v * .55; g0.connect(bus(o.pan, .5));
-        const w = noise(white, t, dur + .3), bp = filt('bandpass', 500, 1.4), wg = ac.createGain();
-        bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur);
-        env(wg, t, .25, .08, dur * .6); w.connect(bp); bp.connect(wg); wg.connect(g0);
-      },
-      crackle(delay = .8, v = 1, o = {}) {
-        const a = live(); if (!a || !ok('crackle', 700, 2)) return;
-        const t = a.currentTime + delay;
-        const n = noise(white, t, .4), hp = filt('highpass', 2000), g = ac.createGain();
-        env(g, t, .3 * v, .001, .3); n.connect(hp); hp.connect(g); g.connect(bus(o.pan, .2));
-      },
-      fuse() {
-        const a = live(); if (!a) return () => {};
-        const t = a.currentTime, dest = bus(.25, .15);
-        const s = ac.createBufferSource(), bp = filt('bandpass', 3800, .9), g = ac.createGain();
-        s.buffer = white; s.loop = true;
-        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .08);
-        s.connect(bp); bp.connect(g); g.connect(dest); s.start(t);
-        const iv = setInterval(() => {
-          const now = a.currentTime;
-          g.gain.setTargetAtTime(rand(.05, .2), now, .012);
-        }, 50);
-        return () => { clearInterval(iv); g.gain.setTargetAtTime(.0001, a.currentTime, .04); s.stop(a.currentTime + .3); };
-      },
-      motor(dur = 1) {}, thunk() {}, beep() {}, chime() {}, click() {}, unlock() {}
-    };
-  })();
-  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
-    document.addEventListener(ev, () => SFX.init(), { passive: true }));
+  const SFX = {
+    init() {}, boom() {}, launch() {}, crackle() {}, fuse() { return () => {}; }
+  };
 
   /* =====================================================
-     🎆 พลุ
+     🎆 พลุ (แสดงผลภาพอย่างเดียว ไม่มีเสียง)
      ===================================================== */
   const FX = (() => {
     const c = $('fireworks'), ctx = c.getContext('2d'), flashEl = $('skyflash');
-    const RG = .07, MAX = 2600;
+    const RG = .07, MAX = 1500;
     const PALS = [['#ff6b9d','#ffc2d9'],['#ffd166','#fff1b8'],['#7bdff2','#e0f9ff'],['#c39bff','#efe2ff'],
                   ['#ff9f68','#ffe0c7'],['#9cf6a3','#e6ffe8'],['#ff4d6d','#ffd6de'],['#ffffff','#ffe9a3']];
     const TYPES = ['peony','peony','chrys','chrys','willow','ring','crackle','double','heart','palm'];
     let W = 0, H = 0, sc = 1, rockets = [], parts = [], texts = [];
-    let auto = false, loopOn = false, finaleUntil = 0, flash = 0, vol = 1;
+    let loopOn = false, flash = 0, vol = 0;
 
     function resize() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -800,7 +685,6 @@
     const P = (x, y, vx, vy, o) => Object.assign({ x, y, px: x, py: y, vx, vy, drag: .975, grav: .045, a: 1,
       decay: rand(.011, .016), color: '#fff', size: 2, flicker: false, trail: null, crackle: false }, o);
     const add = p => { if (parts.length < MAX) parts.push(p); };
-    const panOf = x => Math.max(-1, Math.min(1, x / W * 2 - 1));
 
     function launch(o = {}) {
       const x = o.x ?? rand(W * .12, W * .88);
@@ -810,8 +694,6 @@
       const vy = -Math.sqrt(2 * RG * Math.max(60, y - ty)), T = -vy / RG;
       rockets.push({ x, y, px: x, py: y, vx: (tx - x) / T, vy, type: o.type || pick(TYPES),
         pal: o.pal || pick(PALS), onBurst: o.onBurst, size: o.size || 1 });
-      if (vol > 0) SFX.launch(vol * (o.size || 1), o.whistle ?? Math.random() < .35,
-        { pan: panOf(x), dur: T / 60 });
       ensureLoop();
     }
 
@@ -824,24 +706,24 @@
         }
       };
       switch (r.type) {
-        case 'peony':  sphere(130 * sz, rand(5, 6.5) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.6) })); break;
-        case 'chrys':  sphere(140 * sz, rand(5.5, 7) * sz, () => ({ color: c2, trail: c1, decay: rand(.008, .012) })); break;
-        case 'willow': sphere(110, rand(3.5, 4.8), () => ({ color: '#ffcf6e', trail: '#ffb347', drag: .955, grav: .03, decay: rand(.0045, .007), size: 1.8 })); break;
-        case 'crackle': sphere(110, rand(4.5, 6), () => ({ color: '#fff1c1', flicker: true, crackle: true, size: 1.8 })); break;
+        case 'peony':  sphere(110 * sz, rand(5, 6.5) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.6) })); break;
+        case 'chrys':  sphere(120 * sz, rand(5.5, 7) * sz, () => ({ color: c2, trail: c1, decay: rand(.008, .012) })); break;
+        case 'willow': sphere(90, rand(3.5, 4.8), () => ({ color: '#ffcf6e', trail: '#ffb347', drag: .955, grav: .03, decay: rand(.0045, .007), size: 1.8 })); break;
+        case 'crackle': sphere(90, rand(4.5, 6), () => ({ color: '#fff1c1', flicker: true, crackle: true, size: 1.8 })); break;
         case 'double':
-          sphere(110, rand(5.5, 6.5), () => ({ color: c1, size: 2.2 }));
-          sphere(70, rand(2.5, 3.2), () => ({ color: c2 })); break;
+          sphere(90, rand(5.5, 6.5), () => ({ color: c1, size: 2.2 }));
+          sphere(60, rand(2.5, 3.2), () => ({ color: c2 })); break;
         case 'ring': {
-          const n = 90, S = rand(5, 6) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
+          const n = 80, S = rand(5, 6) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
           for (let i = 0; i < n; i++) {
             const a = i / n * Math.PI * 2, vx = Math.cos(a) * S, vy = Math.sin(a) * S * tilt;
             add(P(x, y, vx * Math.cos(rot) - vy * Math.sin(rot), vx * Math.sin(rot) + vy * Math.cos(rot),
               { color: c1, size: 2.3, decay: rand(.012, .015) }));
           }
-          sphere(30, 1.5, () => ({ color: c2, size: 1.6 })); break;
+          sphere(25, 1.5, () => ({ color: c2, size: 1.6 })); break;
         }
         case 'heart': {
-          const n = 100, s = rand(.24, .3) * sc;
+          const n = 90, s = rand(.24, .3) * sc;
           for (let i = 0; i < n; i++) {
             const t = i / n * Math.PI * 2;
             const hx = 16 * Math.sin(t) ** 3;
@@ -862,22 +744,12 @@
           break;
         }
         case 'text':
-          sphere(220, 7.5, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', trail: '#ffb347', decay: rand(.007, .011), size: 2.2 }));
-          sphere(120, 4, () => ({ color: '#ff9ec0', flicker: true, crackle: true, size: 1.8 }));
+          sphere(180, 7.5, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', trail: '#ffb347', decay: rand(.007, .011), size: 2.2 }));
+          sphere(100, 4, () => ({ color: '#ff9ec0', flicker: true, crackle: true, size: 1.8 }));
           break;
-      }
-      for (let i = 0; i < 14; i++) {
-        const a = Math.random() * Math.PI * 2, sp = rand(.5, 2);
-        add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#fff', size: 3, decay: .08, grav: 0 }));
       }
       flash = Math.min(.9, flash + (r.type === 'text' ? .9 : .35 * sz));
       flashEl.style.setProperty('--fx', x + 'px'); flashEl.style.setProperty('--fy', y + 'px');
-
-      if (vol > 0) {
-        const so = { pan: panOf(x), dist: r.type === 'text' ? .12 : .35 };
-        SFX.boom((r.type === 'text' ? 1.8 : rand(.75, 1.1) * sz) * vol, so);
-        if (r.type === 'crackle' || r.type === 'text') SFX.crackle(.55, vol, so);
-      }
       if (r.onBurst) r.onBurst(x, y);
     }
 
@@ -912,17 +784,13 @@
     }
 
     function frame() {
-      const now = performance.now();
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-
-      if (auto && Math.random() < (now < finaleUntil ? .1 : .035)) launch();
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.px = r.x; r.py = r.y; r.x += r.vx; r.y += r.vy; r.vy += RG;
-        add(P(r.x, r.y, rand(-.35, .35), rand(.3, 1.2), { color: Math.random() < .5 ? '#ffd9a0' : '#ff9a3c', size: 1.3, decay: rand(.03, .06), grav: .02, drag: .96 }));
         ctx.globalAlpha = 1; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(r.px, r.py); ctx.lineTo(r.x, r.y); ctx.stroke();
         if (r.vy >= -.4) { rockets.splice(i, 1); explode(r); }
@@ -933,17 +801,7 @@
         p.px = p.x; p.py = p.y;
         p.vx *= p.drag; p.vy = p.vy * p.drag + p.grav;
         p.x += p.vx; p.y += p.vy; p.a -= p.decay;
-        if (p.trail && parts.length < MAX * .85 && Math.random() < .45)
-          parts.push(P(p.x, p.y, p.vx * .15, p.vy * .15, { color: p.trail, size: p.size * .6, decay: rand(.03, .05), grav: .015, drag: .9 }));
-        if (p.crackle && p.a < .35 && Math.random() < .1) {
-          p.crackle = false;
-          for (let k = 0; k < 4; k++) {
-            const a = Math.random() * 6.28;
-            parts.push(P(p.x, p.y, Math.cos(a) * 1.6, Math.sin(a) * 1.6, { color: '#ffffff', size: 1.2, decay: .07, grav: .01 }));
-          }
-        }
         if (p.a <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
-        if (p.flicker && Math.random() < .45) continue;
         ctx.globalAlpha = Math.min(1, p.a * 1.2); ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
         ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
       }
@@ -961,7 +819,7 @@
           const k = Math.min(.16, (p.t - p.hold) * .005);
           p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
           const d = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y);
-          al = d > 3 ? .6 : (Math.random() < .015 ? .9 : .2);
+          al = d > 3 ? .6 : .2;
         }
         ctx.globalAlpha = al; ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
         ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
@@ -971,21 +829,21 @@
       else if (flash) { flash = 0; flashEl.style.opacity = 0; }
 
       ctx.globalAlpha = 1;
-      if (auto || rockets.length || parts.length || texts.length) requestAnimationFrame(frame);
-      else { loopOn = false; ctx.clearRect(0, 0, W, H); }
+      if (rockets.length || parts.length || texts.length) {
+        requestAnimationFrame(frame);
+      } else {
+        loopOn = false;
+        ctx.clearRect(0, 0, W, H);
+      }
     }
     function ensureLoop() { if (!loopOn) { loopOn = true; requestAnimationFrame(frame); } }
 
     return {
       launch, text, releaseText,
-      start() { auto = true; ensureLoop(); },
-      stop() { auto = false; finaleUntil = 0; },
       burst(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => launch(), i * 220); },
       finale(ms) {
-        auto = true; finaleUntil = performance.now() + ms;
         for (let i = 0; i < 5; i++)
           setTimeout(() => launch({ x: W * (.15 + .175 * i), type: pick(['willow', 'chrys', 'peony', 'crackle']) }), 200 + i * 180);
-        ensureLoop();
       },
       sparkle(x, y, n = 3, pw = 1) {
         for (let i = 0; i < n; i++)
@@ -1065,11 +923,10 @@
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     $(id).scrollTop = 0;
     $('skyline').classList.toggle('hide', id !== 'intro');
-    if (id === 'gf' || id === 'mom') { FX.setVolume(PAGE_FIREWORK_VOLUME); FX.start(); FX.burst(6); }
-    else FX.stop();
+    if (id === 'gf' || id === 'mom') { FX.setVolume(PAGE_FIREWORK_VOLUME); FX.burst(4); }
     
     if (id === 'gf') {
-      Music.play(); // 🎶 กดเข้าหน้าแฟนแล้วเพลงขึ้นทันที
+      Music.play();
     } else {
       Music.pause();
     }
@@ -1102,7 +959,7 @@
 
     match.addEventListener('pointerdown', e => {
       if (lit) return;
-      e.preventDefault(); SFX.init();
+      e.preventDefault();
       match.setPointerCapture(e.pointerId);
       match.style.transition = 'none'; match.classList.add('dragging');
       drag = { x: e.clientX - mx, y: e.clientY - my };
@@ -1134,7 +991,6 @@
       match.style.transform = `translate(${mx}px,${my}px) rotate(35deg)`;
       match.classList.add('used');
 
-      const stopHiss = SFX.fuse();
       spark.classList.add('on');
       const t0 = performance.now(), dur = 2300;
       (function step(now) {
@@ -1144,7 +1000,7 @@
         spark.style.left = p.x + 'px'; spark.style.top = p.y + 'px';
         const s = scr(p); FX.sparkle(s.x, s.y, 3);
         if (k < 1) requestAnimationFrame(step);
-        else { stopHiss(); fire(); }
+        else { fire(); }
       })(t0);
     }
 
@@ -1154,7 +1010,7 @@
       const r = tube.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top;
       FX.sparkle(x, y, 40, 2.2);
       FX.launch({
-        x, y, tx: innerWidth / 2, ty: innerHeight * .3, type: 'text', pal: ['#ffd166', '#ffffff'], size: 1.2, whistle: true,
+        x, y, tx: innerWidth / 2, ty: innerHeight * .3, type: 'text', pal: ['#ffd166', '#ffffff'], size: 1.2,
         onBurst: (bx, by) => {
           const bottom = FX.text(bx, by);
           ny.style.top = Math.min(bottom + 30, innerHeight - 230) + 'px';
@@ -1188,7 +1044,6 @@
     pin += d; msgEl.textContent = ''; updateDots();
     if (pin.length === PASSWORD.length) {
       checking = true;
-      if (pin === PASSWORD) { SFX.init(); }
       setTimeout(check, 250);
     }
   }
