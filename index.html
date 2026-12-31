@@ -610,7 +610,7 @@
   // 🎆 ตัวหนังสือที่พลุรวมตัวเป็น
   const NEW_YEAR = { line1: 'HAPPY NEW YEAR', line2: '2027' };
 
-  // 🔊 ความดังเสียงพลุ (0.35 = กำลังดี ไม่ดังเกินไป)
+  // 🔊 ความดังเสียงพลุ (0.35 = กำลังดี)
   const PAGE_FIREWORK_VOLUME = 0.35;
 
   // 🎵 เพลงสำหรับหน้าแฟน
@@ -716,11 +716,6 @@
       const arr = recent[key] = (recent[key] || []).filter(t => now - t < ms);
       if (arr.length >= max) return false;
       arr.push(now); return true;
-    }
-    function env(g, t, peak, atk, dec) {
-      g.gain.setValueAtTime(.0001, t);
-      g.gain.exponentialRampToValueAtTime(Math.max(.001, peak), t + atk);
-      g.gain.exponentialRampToValueAtTime(.0001, t + atk + dec);
     }
     function filt(type, f, q = .7) {
       const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
@@ -1001,11 +996,11 @@
     };
   })();
 
-  /* ---------- เครื่องเล่นเพลง (หน้าแฟน - หรี่เสียงเหลือ 35%) ---------- */
+  /* ---------- เครื่องเล่นเพลง (หน้าแฟน - เล่นอัตโนมัติเมื่อเข้าหน้า) ---------- */
   const Music = (() => {
     const audio = new Audio();
     audio.preload = 'auto';
-    audio.volume = 0.35; // 🎚️ หรี่เสียงเพลงหน้าแฟนลง
+    audio.volume = 0.35;
     const player = $('player'), btn = $('pBtn'), fill = $('pFill');
     const tEl = $('pTitle'), aEl = $('pArtist'), bar = $('pBar'), nextBtn = $('pNext');
     const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -1044,12 +1039,12 @@
     return { play, pause };
   })();
 
-  /* ---------- เครื่องเล่นเพลง (ตู้เพลง 90s หน้าคุณแม่ - หรี่เสียงเหลือ 35%) ---------- */
+  /* ---------- เครื่องเล่นเพลง (ตู้เพลง 90s หน้าคุณแม่) ---------- */
   const MomMusic = (() => {
     const audio = new Audio();
     audio.preload = 'auto';
     audio.loop = true;
-    audio.volume = 0.35; // 🎚️ หรี่เสียงเพลงตู้เพลง 90s ลง
+    audio.volume = 0.35;
     audio.src = MOM_SONG_SRC;
     audio.addEventListener('error', () => {
       console.log('Mom song error: check ' + MOM_SONG_SRC);
@@ -1072,13 +1067,20 @@
     $('skyline').classList.toggle('hide', id !== 'intro');
     if (id === 'gf' || id === 'mom') { FX.setVolume(PAGE_FIREWORK_VOLUME); FX.start(); FX.burst(6); }
     else FX.stop();
-    if (id === 'home') {
+    
+    if (id === 'gf') {
+      Music.play(); // 🎶 กดเข้าหน้าแฟนแล้วเพลงขึ้นทันที
+    } else {
       Music.pause();
+    }
+
+    if (id !== 'mom') {
       MomMusic.pause();
       $('jukebox').classList.remove('playing');
       $('jbBtn').textContent = 'กดเปิดเพลง 🎵';
     }
-    if (id === 'lock') resetPin();
+
+    if (id === 'home') resetPin();
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 
