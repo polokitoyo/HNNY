@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>จดหมายจากกาโตะ 💌</title>
+<title>Happy New Year 2027 💌</title>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -13,12 +13,19 @@
     user-select:none;-webkit-user-select:none;
     background:radial-gradient(ellipse at top,#3b1d5e 0%,#1a0f2e 55%,#0b0716 100%);
   }
+  .hide{opacity:0 !important;pointer-events:none !important}
 
-  /* ---------- ดาว & พลุ ---------- */
+  /* ---------- ดาว / ตึก / แสงวาบ / พลุ ---------- */
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
   .star{position:absolute;background:#fff;border-radius:50%;opacity:.2;
     animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay)}
   @keyframes twinkle{50%{opacity:1}}
+  #skyline{position:fixed;left:0;right:0;bottom:0;height:130px;z-index:0;pointer-events:none;transition:opacity 1.2s}
+  #skyline::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18px;background:#05030b}
+  .bld{position:absolute;bottom:0;border-radius:2px 2px 0 0;
+    background:radial-gradient(circle,rgba(255,210,130,.5) 1px,transparent 1.8px) 3px 8px/8px 12px,linear-gradient(#171030,#0a0618)}
+  #skyflash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,236,210,.45),rgba(255,200,160,.12) 35%,transparent 70%)}
   #fireworks{position:fixed;inset:0;z-index:1;pointer-events:none}
 
   /* ---------- หน้า ---------- */
@@ -29,13 +36,73 @@
   .page.active{opacity:1;visibility:visible;transform:scale(1)}
   .inner{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
 
-  .title{font-size:clamp(26px,7vw,40px);font-weight:700;
-    text-shadow:0 0 18px rgba(255,107,157,.7)}
+  .title{font-size:clamp(26px,7vw,40px);font-weight:700;text-shadow:0 0 18px rgba(255,107,157,.7)}
   .subtitle{margin-top:8px;opacity:.8}
-
   .back{position:absolute;top:18px;left:18px;background:rgba(255,255,255,.12);
     border:1px solid rgba(255,255,255,.25);color:#fff;font-family:inherit;font-size:15px;
     padding:8px 16px;border-radius:999px;cursor:pointer;z-index:3}
+
+  /* ---------- ฉากจุดพลุ ---------- */
+  #intro{padding:0;display:block;overflow:hidden}
+  .intro-top{position:absolute;top:13%;left:0;right:0;padding:0 24px;z-index:4;transition:opacity .6s}
+  .intro-top h1{font-size:clamp(24px,6.5vw,38px);text-shadow:0 0 18px rgba(255,160,90,.7)}
+  .intro-top p{margin-top:10px;opacity:.85}
+
+  .launcher{position:absolute;left:50%;bottom:16px;width:200px;height:110px;margin-left:-100px;z-index:3;
+    transition:opacity .8s,transform .8s}
+  .launcher.spent{opacity:0;transform:translateY(30px)}
+  .fuse-svg{position:absolute;left:0;top:0;width:200px;height:110px;overflow:visible}
+  .tube{position:absolute;left:73px;bottom:0;width:54px;height:96px;border-radius:6px 6px 4px 4px;
+    background:linear-gradient(90deg,#7a1426,#e23d52 35%,#ff8a94 50%,#c22a40 70%,#6a1020);
+    box-shadow:0 8px 16px rgba(0,0,0,.5)}
+  .tube::before,.tube::after{content:'';position:absolute;left:0;right:0;height:9px;
+    background:linear-gradient(90deg,#9a6c0c,#ffd166,#fff0b0 50%,#c8961c)}
+  .tube::before{top:14px}.tube::after{bottom:14px}
+  .tube .mouth{position:absolute;left:3px;right:3px;top:-6px;height:12px;border-radius:50%;
+    background:radial-gradient(#140608 45%,#5a1020 75%)}
+  .tube .lbl{position:absolute;top:36px;left:0;right:0;font-weight:700;font-size:13px;color:#ffe08a;
+    text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .tube.fire{animation:recoil .4s}
+  @keyframes recoil{30%{transform:translateY(5px) scaleY(.93)}}
+  .fuse-tip{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+    background:rgba(255,220,120,.45);box-shadow:0 0 14px 5px rgba(255,200,90,.7);
+    animation:tipPulse 1s ease-in-out infinite;transition:opacity .3s}
+  @keyframes tipPulse{50%{transform:scale(1.5);opacity:.6}}
+  .fuse-tip.near{animation:none;transform:scale(1.8);background:rgba(255,245,190,.9)}
+  .fuse-spark{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+    background:#fff;box-shadow:0 0 8px 3px #ffd166,0 0 22px 9px rgba(255,140,40,.65);opacity:0;pointer-events:none}
+  .fuse-spark.on{opacity:1;animation:sparkFlick .08s infinite alternate}
+  @keyframes sparkFlick{to{transform:scale(1.4)}}
+
+  .match{position:absolute;right:11%;bottom:46px;width:40px;height:150px;z-index:5;touch-action:none;cursor:grab}
+  .match .glow{position:absolute;left:-40px;top:-46px;width:120px;height:120px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,170,60,.45),transparent 65%);animation:glowPulse 1.2s ease-in-out infinite alternate}
+  @keyframes glowPulse{to{transform:scale(1.15);opacity:.7}}
+  .match .flame{position:absolute;left:8px;top:-6px;width:24px;height:42px;
+    border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(ellipse at 50% 78%,#fff 0 14%,#ffe27a 28%,#ff9a2e 52%,rgba(255,70,20,.55) 66%,transparent 74%);
+    transform-origin:50% 90%;animation:flicker .11s ease-in-out infinite alternate}
+  @keyframes flicker{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.1) rotate(3deg)}}
+  .match .head{position:absolute;left:12px;top:30px;width:16px;height:20px;border-radius:50% 50% 45% 45%;
+    background:radial-gradient(circle at 40% 35%,#5a2a1a,#1e0d08)}
+  .match .stick{position:absolute;left:16px;top:46px;width:8px;height:104px;border-radius:3px;
+    background:linear-gradient(90deg,#f0d29c,#c9965a)}
+  .match.dragging{cursor:grabbing}
+  .match.used{opacity:0;pointer-events:none}
+
+  .ny{position:absolute;left:0;right:0;top:56%;z-index:4;padding:0 20px;display:flex;flex-direction:column;
+    align-items:center;gap:6px;opacity:0;transform:translateY(24px);
+    transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none}
+  .ny.show{opacity:1;transform:none;pointer-events:auto}
+  .ny-th{font-size:clamp(22px,6.5vw,34px);font-weight:700;color:transparent;
+    background:linear-gradient(90deg,#ffd166,#ff9ec0,#c39bff,#7bdff2,#ffd166);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;animation:shimmer 4s linear infinite}
+  @keyframes shimmer{to{background-position:300% 0}}
+  .ny-sub{font-size:15px;opacity:.85}
+  .ny-btn{margin-top:14px;padding:12px 28px;border:none;border-radius:999px;cursor:pointer;font-family:inherit;
+    font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff6b9d,#ff8a5c);
+    box-shadow:0 8px 24px rgba(255,107,157,.55);animation:btnGlow 1.6s ease-in-out infinite}
+  @keyframes btnGlow{50%{transform:scale(1.06);box-shadow:0 8px 32px rgba(255,107,157,.85)}}
 
   /* ---------- หน้าแรก ---------- */
   .choices{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:32px}
@@ -44,8 +111,7 @@
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;
     transition:transform .25s,box-shadow .25s}
-  .choice:hover,.choice:active{transform:translateY(-4px) scale(1.03);
-    box-shadow:0 10px 30px rgba(255,107,157,.4)}
+  .choice:hover,.choice:active{transform:translateY(-4px) scale(1.03);box-shadow:0 10px 30px rgba(255,107,157,.4)}
   .emoji{font-size:48px;animation:bob 2.4s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(-6px)}}
   .c-title{font-size:20px;font-weight:700}
@@ -78,11 +144,9 @@
     background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .disc{width:48px;height:48px;border-radius:50%;flex-shrink:0;position:relative;
-    background:
-      radial-gradient(circle,#fff 0 6%,#ff6b9d 7% 30%,transparent 31%),
+    background:radial-gradient(circle,#fff 0 6%,#ff6b9d 7% 30%,transparent 31%),
       repeating-radial-gradient(circle,#1a1a1a 0 2px,#2c2c2c 3px 4px);
-    box-shadow:0 3px 10px rgba(0,0,0,.4);
-    animation:spin 4s linear infinite;animation-play-state:paused}
+    box-shadow:0 3px 10px rgba(0,0,0,.4);animation:spin 4s linear infinite;animation-play-state:paused}
   .player.playing .disc{animation-play-state:running}
   @keyframes spin{to{transform:rotate(360deg)}}
   .p-info{flex:1;min-width:0}
@@ -98,9 +162,85 @@
   .p-btn.small svg{width:16px;height:16px}
   .player.error .p-title{color:#ffd166}
 
+  /* ---------- ตู้กดของขวัญ ---------- */
+  .vm{position:relative;width:min(300px,88vw);margin-top:16px;padding:12px 12px 14px;
+    border-radius:26px 26px 14px 14px;background:linear-gradient(160deg,#ff9cbd,#e8557f 55%,#b8355d);
+    box-shadow:0 22px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.15);
+    transition:transform .5s ease,opacity .5s ease}
+  .vm.shake{animation:vmShake .4s}
+  @keyframes vmShake{20%{transform:translate(-4px,1px) rotate(-1deg)}40%{transform:translate(4px,-1px) rotate(1deg)}
+    60%{transform:translate(-3px,0)}80%{transform:translate(2px,0)}}
+  .vm.gone{transform:translateY(40px) scale(.7);opacity:0;pointer-events:none}
+  .vm-sign{position:relative;padding:8px 6px;border-radius:14px;background:#3a1030;border:2px solid #ffd166;
+    color:#ffe08a;font-weight:700;font-size:15px;text-shadow:0 0 8px #ffb347}
+  .vm-sign::before,.vm-sign::after{content:'';position:absolute;left:10px;right:10px;height:6px;
+    background:radial-gradient(circle,#fff3b0 2px,transparent 2.6px) 0 0/12px 6px repeat-x;
+    animation:bulbs .6s steps(2) infinite}
+  .vm-sign::before{top:-4px}.vm-sign::after{bottom:-4px}
+  @keyframes bulbs{to{background-position:12px 0}}
+  .vm-body{display:flex;gap:10px;margin-top:12px}
+  .vm-glass{flex:1;position:relative;overflow:hidden;padding:6px 6px 4px;border-radius:10px;border:3px solid #ffd3e2;
+    background:linear-gradient(180deg,#3a2350,#24143a);box-shadow:inset 0 0 18px rgba(0,0,0,.55)}
+  .vm-glass::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;
+    background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.2) 36%,transparent 44%,transparent 60%,rgba(255,255,255,.1) 64%,transparent 68%)}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding-bottom:3px;margin-bottom:6px;border-bottom:4px solid #b9a6c9}
+  .shelf:last-child{margin-bottom:0}
+  .item{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .it{position:relative;display:inline-block;font-size:26px;line-height:1;z-index:2}
+  .it b,.got b{position:absolute;right:-9px;bottom:-3px;font-size:15px}
+  .coil{display:block;width:86%;height:7px;margin-top:3px;border-radius:4px;opacity:.85;
+    background:repeating-linear-gradient(90deg,#e6e3f0 0 2px,transparent 2px 5px)}
+  .item.special .it{filter:drop-shadow(0 0 6px rgba(255,214,102,.95));animation:bob 2s ease-in-out infinite}
+  .item.turning .it{animation:none;transform:translateY(-3px) scale(1.15);transition:transform .9s ease}
+  .item.turning .coil{animation:coilTurn .2s linear infinite}
+  @keyframes coilTurn{to{background-position:5px 0}}
+  .vm-panel{width:76px;display:flex;flex-direction:column;align-items:center;gap:9px}
+  .lcd{width:100%;min-height:46px;padding:3px;border-radius:8px;background:#0c2a1b;border:2px solid #5a2440;
+    color:#6dffb0;font-size:11px;line-height:1.3;display:flex;align-items:center;justify-content:center;
+    text-shadow:0 0 6px #3dff9a}
+  .coin{width:16px;height:30px;border-radius:8px;background:#2b0f22;border:2px solid #ffd166}
+  .mini-keys{display:grid;grid-template-columns:repeat(3,16px);gap:5px}
+  .mini-keys span{height:12px;border-radius:3px;background:#ffe3ec;box-shadow:0 2px 0 #c06b8a}
+  .vm-btn{width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;font-family:inherit;font-weight:700;
+    font-size:15px;color:#7a3a00;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd166 45%,#e09a14);
+    box-shadow:0 5px 0 #a8670a,0 9px 18px rgba(0,0,0,.4);animation:btnPulse 1.4s ease-in-out infinite}
+  .vm-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a8670a,0 4px 10px rgba(0,0,0,.4)}
+  .vm-btn:disabled{animation:none;filter:saturate(.5) brightness(.9);cursor:default}
+  @keyframes btnPulse{50%{box-shadow:0 5px 0 #a8670a,0 0 0 8px rgba(255,214,102,.35),0 9px 18px rgba(0,0,0,.4)}}
+  .vm-tray{position:relative;height:60px;margin-top:12px;border-radius:12px;overflow:hidden;background:#24091c;
+    box-shadow:inset 0 10px 16px rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+  .vm-tray .flap{position:absolute;left:0;right:0;top:0;height:24px;background:linear-gradient(#d9bccf,#8d6a85);
+    opacity:.55;transform-origin:top;transition:transform .3s}
+  .vm-tray .got{position:relative;font-size:32px;line-height:1;opacity:0;transform:translateY(-50px)}
+  .vm-tray .take{position:absolute;bottom:3px;right:8px;font-size:11px;color:#ffe08a;opacity:0}
+  .vm-tray.has{cursor:pointer;animation:trayGlow 1.3s ease-in-out infinite}
+  .vm-tray.has .flap{transform:scaleY(.35)}
+  .vm-tray.has .got{animation:dropIn .55s cubic-bezier(.3,1.6,.5,1) forwards}
+  .vm-tray.has .take{opacity:1}
+  @keyframes dropIn{to{opacity:1;transform:none}}
+  @keyframes trayGlow{50%{box-shadow:inset 0 10px 16px rgba(0,0,0,.75),0 0 0 3px #ffd166,0 0 18px rgba(255,214,102,.8)}}
+  .vm-hint{margin-top:14px;font-size:15px;opacity:.9;transition:opacity .5s}
+
+  .gift-stage{display:none;width:100%}
+  .gift-stage.show{display:block;animation:giftIn .9s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes giftIn{from{opacity:0;transform:translateY(80px) scale(.6)}}
+  .env-wrap{position:relative}
+  .env-wrap .envelope{z-index:1}
+  .bouquet{position:absolute;left:4px;top:-132px;width:140px;height:192px;z-index:0;pointer-events:none;
+    transform:rotate(-14deg);transform-origin:60% 90%;animation:sway 4s ease-in-out infinite;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+  @keyframes sway{50%{transform:rotate(-10deg)}}
+  .petal{position:fixed;top:-24px;z-index:9;pointer-events:none;border-radius:80% 0 80% 0;opacity:.92;
+    animation:petalFall var(--dur) linear var(--delay) forwards}
+  @keyframes petalFall{
+    0%{transform:translate(0,0) rotate(0)}
+    50%{transform:translate(calc(var(--dx) * -1),55vh) rotate(calc(var(--rot) / 2))}
+    100%{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
+
   /* ---------- ซองจดหมาย ---------- */
   .letter-title{font-size:clamp(22px,6vw,32px);font-weight:700;text-shadow:0 0 14px rgba(255,107,157,.7)}
   .env-area{padding-top:90px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .mom-area{padding-top:140px}
   .envelope{
     --back:#e58aa6;--front:#f6b3c7;--flap:#f09ab3;--ribbon:#e23d74;
     position:relative;width:300px;height:200px;touch-action:none;cursor:grab;
@@ -109,8 +249,7 @@
   .envelope.locked{cursor:default}
   .envelope.paused{animation-play-state:paused}
   @keyframes float{50%{transform:translateY(-8px)}}
-  .env-back{position:absolute;inset:0;background:var(--back);border-radius:10px;
-    box-shadow:0 15px 35px rgba(0,0,0,.4)}
+  .env-back{position:absolute;inset:0;background:var(--back);border-radius:10px;box-shadow:0 15px 35px rgba(0,0,0,.4)}
   .letter{position:absolute;left:16px;right:16px;top:10px;height:180px;z-index:2;
     background:#fffaf3;border-radius:6px;padding:20px 14px;color:#a0526d;
     box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:600}
@@ -119,10 +258,8 @@
     clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
   .env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:4;background:var(--flap);
     clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center}
-  .envelope.animating .env-flap,
-  .envelope.animating .letter{transition:transform .5s ease}
+  .envelope.animating .env-flap,.envelope.animating .letter{transition:transform .5s ease}
 
-  /* ริบบิ้นมัดซอง */
   .ribbon{position:absolute;z-index:5;background:var(--ribbon);
     box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .5s ease,opacity .5s ease}
   .ribbon.h{left:0;right:0;top:60%;height:14px;margin-top:-7px}
@@ -130,10 +267,8 @@
   .envelope.unlocked .ribbon.h{transform:scaleX(0);opacity:0}
   .envelope.unlocked .ribbon.v{transform:scaleY(0);opacity:0}
 
-  /* แม่กุญแจ */
   .padlock{position:absolute;left:50%;top:60%;z-index:6;width:56px;height:68px;
-    transform:translate(-50%,-50%);pointer-events:none;
-    filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+    transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
   .shackle{position:absolute;left:50%;top:0;width:36px;height:40px;margin-left:-18px;
     border:7px solid #cfd4dd;border-bottom:none;border-radius:18px 18px 0 0;
     transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
@@ -149,22 +284,17 @@
   .padlock.near .lock-body{box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 22px 8px rgba(255,225,120,.9)}
   .padlock.open .shackle{transform:translateY(-14px)}
   .padlock.wiggle{animation:wiggle .5s}
-  @keyframes wiggle{
-    20%,60%{transform:translate(-50%,-50%) rotate(-12deg)}
-    40%,80%{transform:translate(-50%,-50%) rotate(12deg)}}
+  @keyframes wiggle{20%,60%{transform:translate(-50%,-50%) rotate(-12deg)}40%,80%{transform:translate(-50%,-50%) rotate(12deg)}}
   .padlock.fall{animation:lockFall .8s ease-in forwards}
   @keyframes lockFall{to{transform:translate(-50%,160px) rotate(35deg);opacity:0}}
 
-  /* ลูกกุญแจ */
   .key-zone{position:relative;z-index:7;height:96px;display:flex;justify-content:center;
     transition:opacity .4s ease,height .6s ease .45s}
   .key-zone.gone{opacity:0;height:0;pointer-events:none}
   .key{width:36px;height:90px;touch-action:none;cursor:grab;transform-origin:50% 3%;
-    clip-path:inset(-30px -30px -30px -30px);
-    filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+    clip-path:inset(-30px -30px -30px -30px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
   .key svg{width:100%;height:100%;display:block;animation:bob 2.4s ease-in-out infinite}
-  .key.dragging{cursor:grabbing;
-    filter:drop-shadow(0 10px 14px rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(255,220,120,.7))}
+  .key.dragging{cursor:grabbing;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(255,220,120,.7))}
   .key.dragging svg,.key.used svg{animation:none}
   .key.inserted{clip-path:inset(calc(3% + 14px) -30px -30px -30px)}
 
@@ -177,11 +307,9 @@
   /* ---------- กระดาษจดหมาย ---------- */
   .modal{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:16px;padding:20px;background:rgba(10,5,20,.55);
-    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
-    opacity:0;visibility:hidden;transition:.4s}
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.4s}
   .modal.show{opacity:1;visibility:visible}
-  .paper{width:min(440px,100%);max-height:72vh;overflow-y:auto;touch-action:pan-y;
-    background-color:#fffaf3;
+  .paper{width:min(440px,100%);max-height:72vh;overflow-y:auto;touch-action:pan-y;background-color:#fffaf3;
     background-image:repeating-linear-gradient(transparent 0 31px,#f3d6df 31px 32px);
     color:#5a3a48;padding:24px 26px;border-radius:12px;text-align:left;
     line-height:32px;font-size:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);
@@ -194,9 +322,8 @@
   .close-btn{background:#ff6b9d;color:#fff;border:none;font-family:inherit;font-size:16px;
     padding:10px 24px;border-radius:999px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,157,.5)}
 
-  /* ---------- อัลบั้มรูปในจดหมาย ---------- */
-  .scroll-more{text-align:center;color:#d6457a;font-size:14px;margin-top:20px;line-height:1.5;
-    animation:bob 1.6s ease-in-out infinite}
+  /* ---------- อัลบั้มรูป ---------- */
+  .scroll-more{text-align:center;color:#d6457a;font-size:14px;margin-top:20px;line-height:1.5;animation:bob 1.6s ease-in-out infinite}
   .gallery-title{text-align:center;color:#d6457a;font-weight:700;font-size:19px;margin-top:18px}
   .paper .gallery-hint{text-align:center;font-size:13px;color:#b07a8e;margin:0 0 14px;line-height:1.5}
   .gallery{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;line-height:1.4;padding:4px 2px 10px}
@@ -205,8 +332,7 @@
   .polaroid:active{transform:rotate(0) scale(1.04)}
   .polaroid::before{content:'';position:absolute;top:-8px;left:50%;width:46px;height:16px;
     transform:translateX(-50%) rotate(-3deg);background:rgba(255,190,210,.75);border-radius:2px}
-  .polaroid .img{aspect-ratio:1/1;width:100%;overflow:hidden;background:#f9e6ee;
-    display:flex;align-items:center;justify-content:center}
+  .polaroid .img{aspect-ratio:1/1;width:100%;overflow:hidden;background:#f9e6ee;display:flex;align-items:center;justify-content:center}
   .polaroid img{width:100%;height:100%;object-fit:cover;display:block}
   .polaroid .ph{display:none;flex-direction:column;align-items:center;gap:4px;
     font-size:12px;color:#c07a93;text-align:center;padding:6px;word-break:break-all}
@@ -216,7 +342,6 @@
   .polaroid.missing .ph{display:flex}
   .polaroid figcaption{font-size:13px;text-align:center;color:#8a4a62;margin-top:6px;font-weight:600}
 
-  /* ---------- ดูรูปเต็มจอ ---------- */
   .lightbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:flex;
     flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;
     opacity:0;visibility:hidden;transition:.3s;cursor:zoom-out}
@@ -231,17 +356,47 @@
 <body>
 
 <div id="stars"></div>
+<div id="skyline"></div>
+<div id="skyflash"></div>
 <canvas id="fireworks"></canvas>
 
+<!-- ===== ฉากจุดพลุ ===== -->
+<section class="page active" id="intro">
+  <div class="intro-top" id="introTop">
+    <h1>🎆 พร้อมฉลองปีใหม่กันยัง? 🎆</h1>
+    <p>ลากไฟ 🔥 ไปจุดที่ปลายชนวนพลุด้านล่างเลย</p>
+  </div>
+
+  <div class="launcher" id="launcher">
+    <svg class="fuse-svg" id="fuseSvg" viewBox="0 0 200 110" aria-hidden="true">
+      <path d="M124 92 C150 106 170 106 180 92 S186 66 194 60" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      <path id="fusePath" d="M124 92 C150 106 170 106 180 92 S186 66 194 60" fill="none" stroke="#a37a45" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div class="tube" id="tube"><div class="mouth"></div><div class="lbl">2027</div></div>
+    <div class="fuse-tip" id="fuseTip"></div>
+    <div class="fuse-spark" id="fuseSpark"></div>
+  </div>
+
+  <div class="match" id="match" role="img" aria-label="ไม้ขีดไฟ">
+    <div class="glow"></div><div class="flame"></div><div class="head"></div><div class="stick"></div>
+  </div>
+
+  <div class="ny" id="ny">
+    <p class="ny-th">สวัสดีปีใหม่ 2027 🎉</p>
+    <p class="ny-sub">ขอให้ปีนี้เป็นปีที่ดีที่สุดของพวกเรานะ</p>
+    <button class="ny-btn" id="nyBtn">ไปเปิดจดหมายกัน 💌</button>
+  </div>
+</section>
+
 <!-- ===== หน้าแรก ===== -->
-<section class="page active" id="home">
+<section class="page" id="home">
   <div class="inner">
     <h1 class="title">มีจดหมายมาส่งจ้า 💌</h1>
     <p class="subtitle">เลือกจดหมายของคุณได้เลย</p>
     <div class="choices">
       <button class="choice" data-go="lock">
         <span class="emoji">💖</span>
-        <span class="c-title">สำหรับเฟรช</span>
+        <span class="c-title">สำหรับแฟน</span>
         <span class="c-sub">ต้องใส่รหัสก่อนนะ 🔒</span>
       </button>
       <button class="choice" data-go="mom">
@@ -272,14 +427,12 @@
 <section class="page" id="gf">
   <button class="back" data-go="home">← กลับ</button>
   <div class="inner">
-    <h2 class="letter-title">ถึง เฟรชของกาโต้ 💕</h2>
-
-    <!-- เครื่องเล่นเพลง -->
+    <h2 class="letter-title">ถึง ที่รักของกาโต้ 💕</h2>
     <div class="player" id="player">
       <div class="disc"></div>
       <div class="p-info">
-        <div class="p-title" id="pTitle">คู่กัน</div>
-        <div class="p-artist" id="pArtist">Scrubb</div>
+        <div class="p-title" id="pTitle">ชื่อเพลง</div>
+        <div class="p-artist" id="pArtist">ศิลปิน</div>
         <div class="p-bar" id="pBar"><div class="p-fill" id="pFill"></div></div>
       </div>
       <button class="p-btn small" id="pNext" aria-label="เพลงถัดไป">
@@ -291,7 +444,7 @@
     <div class="env-area">
       <div class="envelope locked" data-letter="gf">
         <div class="env-back"></div>
-        <div class="letter"><div class="big">💌</div>ถึงยัยบ๊อง<br>จากกาโต้</div>
+        <div class="letter"><div class="big">💌</div>ถึงที่รัก<br>จากกาโต้</div>
         <div class="env-front"></div>
         <div class="env-flap"></div>
         <div class="ribbon v"></div>
@@ -309,18 +462,61 @@
   <button class="back" data-go="home">← กลับ</button>
   <div class="inner">
     <h2 class="letter-title">ถึง คุณแม่ 🌷</h2>
-    <div class="env-area">
-      <div class="envelope mom locked" data-letter="mom">
-        <div class="env-back"></div>
-        <div class="letter"><div class="big">💐</div>ถึงคุณแม่<br>จากกาโต้</div>
-        <div class="env-front"></div>
-        <div class="env-flap"></div>
-        <div class="ribbon v"></div>
-        <div class="ribbon h"></div>
-        <div class="padlock"><div class="shackle"></div><div class="lock-body"><span class="keyhole"></span></div></div>
+
+    <!-- ตู้กด -->
+    <div class="vm" id="vm">
+      <div class="vm-sign">💐 ตู้ของขวัญคุณแม่ 💐</div>
+      <div class="vm-body">
+        <div class="vm-glass" id="vmGlass">
+          <div class="shelf">
+            <div class="item"><span class="it">🌹</span><i class="coil"></i></div>
+            <div class="item"><span class="it">🌻</span><i class="coil"></i></div>
+            <div class="item"><span class="it">🌷</span><i class="coil"></i></div>
+          </div>
+          <div class="shelf">
+            <div class="item"><span class="it">🍰</span><i class="coil"></i></div>
+            <div class="item special" id="vmTarget"><span class="it">💐<b>💌</b></span><i class="coil"></i></div>
+            <div class="item"><span class="it">🎁</span><i class="coil"></i></div>
+          </div>
+          <div class="shelf">
+            <div class="item"><span class="it">🧸</span><i class="coil"></i></div>
+            <div class="item"><span class="it">🍫</span><i class="coil"></i></div>
+            <div class="item"><span class="it">🌼</span><i class="coil"></i></div>
+          </div>
+        </div>
+        <div class="vm-panel">
+          <div class="lcd" id="lcd">สวัสดีครับ<br>คุณแม่ 🌷</div>
+          <div class="coin"></div>
+          <div class="mini-keys"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <button class="vm-btn" id="vmBtn">กด</button>
+        </div>
       </div>
-      <div class="key-zone"><div class="key" role="img" aria-label="กุญแจ"></div></div>
-      <div class="swipe-hint"><span class="finger">👆</span><span class="hint-text">ลากกุญแจขึ้นไปไขแม่กุญแจก่อนนะครับ 🗝️</span></div>
+      <div class="vm-tray" id="vmTray">
+        <div class="flap"></div>
+        <span class="got">💐<b>💌</b></span>
+        <span class="take">แตะเพื่อหยิบ 👆</span>
+      </div>
+    </div>
+    <p class="vm-hint" id="vmHint">กดปุ่มสีทองที่ตู้เพื่อรับของขวัญนะครับ 🎁</p>
+
+    <!-- ของขวัญที่ได้ -->
+    <div class="gift-stage" id="giftStage">
+      <div class="env-area mom-area">
+        <div class="env-wrap">
+          <div class="bouquet" id="bouquet"></div>
+          <div class="envelope mom locked" data-letter="mom">
+            <div class="env-back"></div>
+            <div class="letter"><div class="big">💐</div>ถึงคุณแม่<br>จากกาโต้</div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <div class="ribbon v"></div>
+            <div class="ribbon h"></div>
+            <div class="padlock"><div class="shackle"></div><div class="lock-body"><span class="keyhole"></span></div></div>
+          </div>
+        </div>
+        <div class="key-zone"><div class="key" role="img" aria-label="กุญแจ"></div></div>
+        <div class="swipe-hint"><span class="finger">👆</span><span class="hint-text">ลากกุญแจขึ้นไปไขแม่กุญแจก่อนนะครับ 🗝️</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -340,19 +536,19 @@
 
 <!-- ✏️ แก้ข้อความจดหมายได้ตรงนี้ -->
 <template id="tpl-gf">
-  <h3>ถึง ยัยบ๊องของกาโต้ 💕</h3>
-  <p>ขอบคุณที่เข้ามาเป็นส่วนหนึ่งในชีวิตของกาโต้นะ ตั้งแต่วันแรกที่กาโต้ทักไปหา จนถึงวันนี้ ทุก ๆ วันมีความหมายมากขึ้นเพราะมีบ๊อง</p>
-  <p>ขอให้บ๊องมีความสุขมาก ๆ สุขภาพแข็งแรง ไม่เจ็บไม่ป่วย ทำอะไรก็ขอให้สำเร็จ สมหวังในทุกเรื่องที่ตั้งใจ ถ้าวันไหนเหนื่อยหรือท้อ ขอให้รู้ไว้ว่ายังมีกาโต้อยู่ข้าง ๆ เสมอนะ</p>
-  <p>กาโต้จะดูแลบ๊องให้ดีที่สุด และอยากอยู่ด้วยกันแบบนี้ไปนาน ๆ เลย</p>
-  <p>รักบ๊องที่สุดเลย 💖</p>
+  <h3>ถึง ที่รักของกาโต้ 💕</h3>
+  <p>ขอบคุณที่เข้ามาเป็นส่วนหนึ่งในชีวิตของเค้านะ ตั้งแต่วันแรกที่เค้าทักไปหา จนถึงวันนี้ ทุก ๆ วันมีความหมายมากขึ้นเพราะมีเทอ</p>
+  <p>ขอให้เทอมีความสุขมาก ๆ สุขภาพแข็งแรง ไม่เจ็บไม่ป่วย ทำอะไรก็ขอให้สำเร็จ สมหวังในทุกเรื่องที่ตั้งใจ ถ้าวันไหนเหนื่อยหรือท้อ ขอให้รู้ไว้ว่ายังมีเค้าอยู่ข้าง ๆ เสมอนะ</p>
+  <p>เค้าจะดูแลเทอให้ดีที่สุด และอยากอยู่ด้วยกันแบบนี้ไปนาน ๆ เลย</p>
+  <p>รักเทอที่สุดเลย 💖</p>
   <p class="sign">— กาโต้</p>
 </template>
 
 <template id="tpl-mom">
   <h3>เรียน คุณแม่ที่เคารพ 🌷</h3>
-  <p>กาโต้ขอบพระคุณคุณแม่มาก ๆ นะครับ ที่ใจดีและเอ็นดูกาโต้ และขอบคุณที่เลี้ยงดูลูกสาวให้เป็นคนน่ารักและอบอุ่นขนาดนี้ครับ</p>
-  <p>ขอให้แม่มีสุขภาพแข็งแรง ไม่เจ็บไม่ป่วย มีความสุขกายสุขใจทุกวัน คิดสิ่งใดขอให้สมปรารถนาทุกประการครับ</p>
-  <p>กาโต้สัญญาว่าจะดูแลลูกสาวของแม่ให้ดีที่สุดครับ 🙏</p>
+  <p>กาโต้ขอบพระคุณคุณแม่มาก ๆ นะครับ ที่ใจดีและเอ็นดูกาโต้มาตลอด และขอบคุณที่เลี้ยงดูลูกสาวให้เป็นคนน่ารักและอบอุ่นขนาดนี้ครับ</p>
+  <p>ขอให้คุณแม่มีสุขภาพแข็งแรง ไม่เจ็บไม่ป่วย มีความสุขกายสุขใจทุกวัน คิดสิ่งใดขอให้สมปรารถนาทุกประการครับ</p>
+  <p>กาโต้สัญญาว่าจะดูแลลูกสาวของคุณแม่ให้ดีที่สุดครับ 🙏</p>
   <p class="sign">ด้วยความเคารพรัก<br>กาโต้</p>
 </template>
 
@@ -362,13 +558,19 @@
      ===================================================== */
   const PASSWORD = '201169';   // 🔑 รหัสผ่าน
 
-  // 🎵 เพลง (วางไฟล์ไว้โฟลเดอร์เดียวกับ index.html) ใส่ได้หลายเพลง
+  // 🎆 ตัวหนังสือที่พลุรวมตัวเป็น
+  const NEW_YEAR = { line1: 'HAPPY NEW YEAR', line2: '2027' };
+
+  // 🔊 ความดังเสียงพลุในหน้าจดหมาย (0 = ปิด, 1 = ดังสุด) ฉากเปิดเว็บจะดังเต็มที่เสมอ
+  const PAGE_FIREWORK_VOLUME = 0;
+
+  // 🎵 เพลง
   const SONGS = [
     { src: 'song.mp3', title: 'คู่กัน', artist: 'Scrubb' },
     // { src: 'song2.mp3', title: 'เพลงที่ 2', artist: 'ศิลปิน' },
   ];
 
-  // 📸 รูป (วางไฟล์ไว้โฟลเดอร์เดียวกับ index.html) เพิ่ม/ลดได้ตามใจ
+  // 📸 รูป
   const PHOTOS = [
     { src: 'photo1.jpg', caption: 'วันแรกที่เจอกัน 💕' },
     { src: 'photo2.jpg', caption: 'ของชิ้นแรกที่กาโต้ให้' },
@@ -378,131 +580,533 @@
   /* ===================================================== */
 
   const $ = id => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  if (document.fonts) document.fonts.load('700 40px Mali').catch(() => {});
 
   /* ---------- ดาว ---------- */
-  const starBox = $('stars');
   for (let i = 0; i < 90; i++) {
-    const s = document.createElement('div');
-    const z = Math.random() * 2 + 1;
+    const s = document.createElement('div'), z = Math.random() * 2 + 1;
     s.className = 'star';
     s.style.cssText = `width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*3}s;--delay:${Math.random()*3}s`;
-    starBox.appendChild(s);
+    $('stars').appendChild(s);
   }
 
-  /* ---------- พลุ ---------- */
-  const Fireworks = (() => {
-    const c = $('fireworks'), ctx = c.getContext('2d');
-    const G = 0.06;
-    const COLORS = ['#ff6b9d','#ffd166','#7bdff2','#c39bff','#ff9f68','#9cf6a3','#ffffff','#ff4d6d'];
-    let W, H, rockets = [], parts = [], running = false, loopOn = false;
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const pick = a => a[Math.floor(Math.random() * a.length)];
+  /* ---------- ตึก ---------- */
+  (() => {
+    let x = 0;
+    while (x < 100) {
+      const w = rand(3.5, 8), b = document.createElement('div');
+      b.className = 'bld';
+      b.style.cssText = `left:${x}%;width:${w + .3}%;height:${rand(28, 105)}px;opacity:${rand(.75, 1)}`;
+      $('skyline').appendChild(b);
+      x += w;
+    }
+  })();
+
+  /* =====================================================
+     🔊 เสียงพลุสมจริง (สังเคราะห์ด้วย Web Audio ไม่ต้องมีไฟล์)
+     ===================================================== */
+  const SFX = (() => {
+    let ac = null, master, comp, revIn, white, brown, curve;
+    const recent = {};
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const resume = () => { try { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+
+    // ห้องก้องกลางเมือง: เสียงสะท้อนจากตึก + หางเสียงยาว
+    function makeIR(sec) {
+      const rate = ac.sampleRate, len = Math.floor(rate * sec), buf = ac.createBuffer(2, len, rate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          const t = i / rate;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * Math.min(1, t / .03) * .55;
+        }
+        [[.11, .9], [.19, .7], [.32, .55], [.5, .4], [.74, .28], [1.05, .18]].forEach(([t, g]) => {
+          const i0 = Math.floor((t + (c ? rand(.008, .02) : 0)) * rate), n = Math.floor(rate * .012);
+          for (let k = 0; k < n && i0 + k < len; k++) d[i0 + k] += (Math.random() * 2 - 1) * g * (1 - k / n);
+        });
+      }
+      return buf;
+    }
+
+    function makeNoise() {
+      const len = ac.sampleRate * 3;
+      white = ac.createBuffer(1, len, ac.sampleRate);
+      brown = ac.createBuffer(1, len, ac.sampleRate);
+      const w = white.getChannelData(0), b = brown.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        w[i] = Math.random() * 2 - 1;
+        last = (last + .02 * w[i]) / 1.02;
+        b[i] = last * 3.5;
+      }
+    }
+
+    function init() {
+      if (ac) { if (ac.state === 'suspended') resume(); return ac; }
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return null;
+      try {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        ac = new A();
+        comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 6;
+        comp.attack.value = .002; comp.release.value = .3;
+        master = ac.createGain(); master.gain.value = .95;
+        master.connect(comp); comp.connect(ac.destination);
+        const conv = ac.createConvolver(), rlp = ac.createBiquadFilter(), rg = ac.createGain();
+        conv.buffer = makeIR(3.8);
+        rlp.type = 'lowpass'; rlp.frequency.value = 2200;
+        rg.gain.value = .9;
+        revIn = ac.createGain();
+        revIn.connect(conv); conv.connect(rlp); rlp.connect(rg); rg.connect(comp);
+        makeNoise();
+        const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050);
+        s.connect(ac.destination); s.start(0);
+        if (ac.state === 'suspended') resume();
+      } catch (e) { ac = null; }
+      return ac;
+    }
+
+    const live = () => (ac && ac.state === 'running') ? ac : null;
+    function ok(key, ms, max) {
+      const now = performance.now();
+      const arr = recent[key] = (recent[key] || []).filter(t => now - t < ms);
+      if (arr.length >= max) return false;
+      arr.push(now); return true;
+    }
+    function env(g, t, peak, atk, dec) {
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(.001, peak), t + atk);
+      g.gain.exponentialRampToValueAtTime(.0001, t + atk + dec);
+    }
+    function filt(type, f, q = .7) {
+      const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
+    }
+    function noise(buf, t, dur) {
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+      s.start(t, Math.random() * 2); s.stop(t + dur + .05); return s;
+    }
+    function shaper() {
+      if (!curve) {
+        curve = new Float32Array(1024);
+        for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 511.5 - 1) * 3);
+      }
+      const w = ac.createWaveShaper(); w.curve = curve; return w;
+    }
+    // ทางออกเสียง: แพนซ้าย/ขวา + ส่งเข้าห้องก้อง
+    function bus(pan = 0, wet = .3) {
+      let p;
+      if (ac.createStereoPanner) { p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); }
+      else p = ac.createGain();
+      p.connect(master);
+      if (wet > 0) { const w = ac.createGain(); w.gain.value = wet; p.connect(w); w.connect(revIn); }
+      return p;
+    }
+    function tone(freq, dur, { type = 'square', vol = .12, delay = 0, slide = .5 } = {}) {
+      const a = live(); if (!a) return;
+      const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+      env(g, t, vol, .005, dur); o.connect(g); g.connect(bus(0, .08)); o.start(t); o.stop(t + dur + .05);
+    }
+
+    return {
+      init,
+
+      // 💥 เสียงพลุระเบิด
+      boom(v = 1, o = {}) {
+        const a = live(); if (!a || !ok('boom', 450, 4)) return;
+        const dist = clamp(o.dist ?? .4, 0, 1);
+        const t = a.currentTime + .05 + dist * .5 + rand(0, .06);      // เสียงมาถึงช้ากว่าแสง
+        const air = filt('lowpass', 11000 - dist * 7000, .5);              // ยิ่งไกลยิ่งทุ้มอู้
+        const g0 = a.createGain(); g0.gain.value = v * .7 * (1 - dist * .45);
+        air.connect(g0); g0.connect(bus(o.pan, .45 + dist * .4));
+
+        // 1) เสียงแตก "แป๊ะ"
+        const c = noise(white, t, .05), ch = filt('highpass', 900), cg = a.createGain();
+        env(cg, t, 1.1, .001, .035); c.connect(ch); ch.connect(cg); cg.connect(air);
+
+        // 2) ตัวเสียงระเบิด "ตูม"
+        const b = noise(white, t, 2), bl = filt('lowpass', 4500, .9), bg = a.createGain();
+        bl.frequency.setValueAtTime(4500, t);
+        bl.frequency.exponentialRampToValueAtTime(700, t + .06);
+        bl.frequency.exponentialRampToValueAtTime(120, t + 1.6);
+        env(bg, t, 1.3, .003, 1.4); b.connect(bl); bl.connect(bg); bg.connect(air);
+
+        // 3) แรงอัดอากาศ ทุ้มกระแทกอก
+        const s = a.createOscillator(), sg = a.createGain(), sh = shaper();
+        s.type = 'sine'; s.frequency.setValueAtTime(95, t); s.frequency.exponentialRampToValueAtTime(32, t + .5);
+        env(sg, t, 1.2, .002, .6); s.connect(sh); sh.connect(sg); sg.connect(air);
+        s.start(t); s.stop(t + .8);
+
+        // 4) เสียงครืนก้องไกล ๆ
+        const r = noise(brown, t, 4), rl = filt('lowpass', 260), rg = a.createGain();
+        rg.gain.setValueAtTime(.0001, t);
+        rg.gain.exponentialRampToValueAtTime(.9, t + .12);
+        rg.gain.exponentialRampToValueAtTime(.0001, t + 3.5);
+        r.connect(rl); rl.connect(rg); rg.connect(air);
+      },
+
+      // 🚀 เสียงพลุพุ่งขึ้น
+      launch(v = 1, whistle = false, o = {}) {
+        const a = live(); if (!a || !ok('launch', 350, 3)) return;
+        const t = a.currentTime, dur = clamp(o.dur ?? 1.2, .6, 2.5), near = !!o.near;
+        const g0 = a.createGain(); g0.gain.value = v * (near ? 1 : .55);
+        g0.connect(bus(o.pan, near ? .35 : .5));
+
+        // 1) ยิงออกจากกระบอก "ปุ้ง"
+        const th = a.createOscillator(), tg = a.createGain();
+        th.type = 'sine'; th.frequency.setValueAtTime(near ? 160 : 120, t);
+        th.frequency.exponentialRampToValueAtTime(45, t + .14);
+        env(tg, t, near ? 1.2 : .6, .002, .18); th.connect(tg); tg.connect(g0); th.start(t); th.stop(t + .3);
+        const tn = noise(white, t, .25), tl = filt('lowpass', near ? 2200 : 1200), tng = a.createGain();
+        env(tng, t, near ? .9 : .45, .001, .14); tn.connect(tl); tl.connect(tng); tng.connect(g0);
+
+        // 2) หางไฟพุ่ง "ฟิ้ววว"
+        const w = noise(white, t, dur + .3), bp = filt('bandpass', 500, 1.4), wg = a.createGain();
+        bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur);
+        wg.gain.setValueAtTime(.0001, t);
+        wg.gain.exponentialRampToValueAtTime(.35, t + .08);
+        wg.gain.exponentialRampToValueAtTime(.12, t + dur * .6);
+        wg.gain.exponentialRampToValueAtTime(.0001, t + dur + .2);
+        w.connect(bp); bp.connect(wg); wg.connect(g0);
+
+        // 3) เสียงหวีด (บางลูก)
+        if (whistle) {
+          const os = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), og = a.createGain();
+          const f0 = rand(900, 1300), f1 = f0 * rand(1.8, 2.4);
+          os.type = 'triangle';
+          os.frequency.setValueAtTime(f0, t + .05);
+          os.frequency.exponentialRampToValueAtTime(f1, t + dur * .85);
+          os.frequency.exponentialRampToValueAtTime(f1 * .92, t + dur);
+          lfo.frequency.value = rand(18, 30); lg.gain.value = f0 * .025;
+          lfo.connect(lg); lg.connect(os.frequency);
+          og.gain.setValueAtTime(.0001, t);
+          og.gain.exponentialRampToValueAtTime(.09, t + .15);
+          og.gain.setValueAtTime(.09, t + dur * .7);
+          og.gain.exponentialRampToValueAtTime(.0001, t + dur + .1);
+          const wn = noise(white, t, dur + .2), wb = filt('bandpass', f0, 12), wng = a.createGain();
+          wb.frequency.setValueAtTime(f0, t + .05); wb.frequency.exponentialRampToValueAtTime(f1, t + dur * .85);
+          wng.gain.value = .5;
+          wn.connect(wb); wb.connect(wng); wng.connect(og);
+          os.connect(og); og.connect(g0);
+          os.start(t); lfo.start(t); os.stop(t + dur + .2); lfo.stop(t + dur + .2);
+        }
+      },
+
+      // ✨ เสียงประทัดแตกเปรี๊ยะ ๆ
+      crackle(delay = .8, v = 1, o = {}) {
+        const a = live(); if (!a || !ok('crackle', 700, 2)) return;
+        const rate = a.sampleRate, len = Math.floor(rate * 2.4), buf = a.createBuffer(2, len, rate);
+        const L = buf.getChannelData(0), R = buf.getChannelData(1);
+        const count = Math.floor(rand(110, 160));
+        for (let i = 0; i < count; i++) {
+          const pos = (Math.random() + Math.random() + Math.random()) / 3;
+          const s0 = Math.floor(pos * (len - rate * .03));
+          const n = Math.floor(rate * rand(.002, .007)), amp = rand(.2, 1) * (Math.random() < .15 ? 1.6 : 1);
+          const pan = clamp((o.pan || 0) + rand(-.6, .6), -1, 1), gl = Math.sqrt((1 - pan) / 2), gr = Math.sqrt((1 + pan) / 2);
+          let prev = 0;
+          for (let k = 0; k < n; k++) {
+            const w = Math.random() * 2 - 1, hp = w - prev; prev = w;
+            const e = amp * Math.exp(-k / (n * .25));
+            L[s0 + k] += hp * e * gl; R[s0 + k] += hp * e * gr;
+          }
+        }
+        const dist = clamp(o.dist ?? .4, 0, 1), t = a.currentTime + delay + dist * .5;
+        const s = a.createBufferSource(), lp = filt('lowpass', 12000 - dist * 6000), g = a.createGain();
+        s.buffer = buf; g.gain.value = .55 * v;
+        s.connect(lp); lp.connect(g); g.connect(bus(0, .35 + dist * .3)); s.start(t);
+      },
+
+      // 🌟 ประกายไฟทองร่วง "ซ่าาา"
+      sizzle(v = 1, o = {}, dur = 2.5) {
+        const a = live(); if (!a || !ok('sizzle', 600, 2)) return;
+        const dist = clamp(o.dist ?? .4, 0, 1), t = a.currentTime + .25 + dist * .5;
+        const n = noise(white, t, dur), hp = filt('highpass', 3500), pk = filt('peaking', 7000, 1);
+        const fl = a.createGain(), g = a.createGain();
+        pk.gain.value = 6; fl.gain.value = .6;
+        const m = noise(brown, t, dur), ml = filt('lowpass', 25), mg = a.createGain();
+        mg.gain.value = 1.5; m.connect(ml); ml.connect(mg); mg.connect(fl.gain);
+        g.gain.setValueAtTime(.0001, t);
+        g.gain.exponentialRampToValueAtTime(.16 * v, t + .4);
+        g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        n.connect(hp); hp.connect(pk); pk.connect(fl); fl.connect(g); g.connect(bus(o.pan, .4));
+      },
+
+      // 🔥 ชนวนไหม้ฟู่ ๆ
+      fuse() {
+        const a = live(); if (!a) return () => {};
+        const t = a.currentTime, dest = bus(.25, .15);
+        const s = a.createBufferSource(), bp = filt('bandpass', 3800, .9), g = a.createGain();
+        s.buffer = white; s.loop = true;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .08);
+        s.connect(bp); bp.connect(g); g.connect(dest); s.start(t);
+        const iv = setInterval(() => {
+          const now = a.currentTime;
+          g.gain.setTargetAtTime(rand(.07, .25), now, .012);
+          bp.frequency.setTargetAtTime(rand(2800, 5200), now, .02);
+          if (Math.random() < .4) {
+            const n = noise(white, now, .012), hh = filt('highpass', 2500), hg = a.createGain();
+            env(hg, now, rand(.2, .45), .0008, .012); n.connect(hh); hh.connect(hg); hg.connect(dest);
+          }
+        }, 50);
+        return () => { clearInterval(iv); g.gain.setTargetAtTime(.0001, a.currentTime, .04); s.stop(a.currentTime + .3); };
+      },
+
+      motor(dur = 1) {
+        const a = live(); if (!a) return;
+        const t = a.currentTime, o = a.createOscillator(), lp = filt('lowpass', 450), g = a.createGain();
+        const lfo = a.createOscillator(), lg = a.createGain();
+        o.type = 'sawtooth'; o.frequency.value = 58;
+        lfo.frequency.value = 9; lg.gain.value = 6; lfo.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .08);
+        g.gain.setValueAtTime(.12, t + dur - .12); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(lp); lp.connect(g); g.connect(bus(0, .05));
+        o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
+      },
+      thunk() {
+        const a = live(); if (!a) return;
+        const t = a.currentTime, dest = bus(0, .1), o = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(45, t + .25);
+        env(g, t, .7, .004, .3); o.connect(g); g.connect(dest); o.start(t); o.stop(t + .4);
+        const n = noise(white, t, .2), lp = filt('lowpass', 600), ng = a.createGain();
+        env(ng, t, .4, .002, .15); n.connect(lp); lp.connect(ng); ng.connect(dest);
+      },
+      beep() { tone(1320, .07, { vol: .05, slide: 1 }); tone(1760, .09, { vol: .05, delay: .09, slide: 1 }); },
+      chime() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .5, { type: 'sine', vol: .12, delay: i * .09, slide: 1 })); },
+      click() { tone(2400, .03, { vol: .1 }); tone(1300, .05, { vol: .08, delay: .05 }); },
+      unlock() {
+        tone(700, .08, { vol: .15, slide: .6 });
+        [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .35, { type: 'sine', vol: .1, delay: .12 + i * .08, slide: 1 }));
+      }
+    };
+  })();
+  // ปลดล็อกเสียงเมื่อแตะหน้าจอครั้งแรก (มือถือบังคับ)
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, () => SFX.init(), { passive: true }));
+
+  /* =====================================================
+     🎆 พลุ
+     ===================================================== */
+  const FX = (() => {
+    const c = $('fireworks'), ctx = c.getContext('2d'), flashEl = $('skyflash');
+    const RG = .07, MAX = 2600;
+    const PALS = [['#ff6b9d','#ffc2d9'],['#ffd166','#fff1b8'],['#7bdff2','#e0f9ff'],['#c39bff','#efe2ff'],
+                  ['#ff9f68','#ffe0c7'],['#9cf6a3','#e6ffe8'],['#ff4d6d','#ffd6de'],['#ffffff','#ffe9a3']];
+    const TYPES = ['peony','peony','chrys','chrys','willow','ring','crackle','double','heart','palm'];
+    let W = 0, H = 0, sc = 1, rockets = [], parts = [], texts = [];
+    let auto = false, loopOn = false, finaleUntil = 0, flash = 0, vol = 1;
 
     function resize() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
       W = innerWidth; H = innerHeight;
-      c.width = W * d; c.height = H * d;
-      ctx.setTransform(d, 0, 0, d, 0, 0);
+      sc = Math.min(1.15, Math.max(.62, Math.min(W, H) / 600));
+      c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
     }
     addEventListener('resize', resize); resize();
 
-    function launch() {
-      const x = rand(W * .15, W * .85), ty = rand(H * .1, H * .4);
-      rockets.push({ x, y: H, px: x, py: H, vx: rand(-1, 1), vy: -Math.sqrt(2 * G * (H - ty)), color: pick(COLORS) });
+    const P = (x, y, vx, vy, o) => Object.assign({ x, y, px: x, py: y, vx, vy, drag: .975, grav: .045, a: 1,
+      decay: rand(.011, .016), color: '#fff', size: 2, flicker: false, trail: null, crackle: false }, o);
+    const add = p => { if (parts.length < MAX) parts.push(p); };
+    const panOf = x => Math.max(-1, Math.min(1, x / W * 2 - 1));
+
+    function launch(o = {}) {
+      const x = o.x ?? rand(W * .12, W * .88);
+      const y = o.y ?? H + 10;
+      const ty = o.ty ?? rand(H * .1, H * .42);
+      const tx = o.tx ?? x + rand(-W * .08, W * .08);
+      const vy = -Math.sqrt(2 * RG * Math.max(60, y - ty)), T = -vy / RG;
+      rockets.push({ x, y, px: x, py: y, vx: (tx - x) / T, vy, type: o.type || pick(TYPES),
+        pal: o.pal || pick(PALS), onBurst: o.onBurst, size: o.size || 1 });
+      if (vol > 0) SFX.launch(vol * (o.size || 1), o.whistle ?? Math.random() < .35,
+        { pan: panOf(x), dur: T / 60, near: o.y !== undefined });
       ensureLoop();
     }
 
     function explode(r) {
-      const c1 = r.color, c2 = pick(COLORS);
-      if (Math.random() < .3) {               // พลุรูปหัวใจ
-        const n = 90, s = rand(.22, .3);
+      const { x, y } = r, [c1, c2] = r.pal, sz = r.size;
+      const sphere = (n, S, o) => {
         for (let i = 0; i < n; i++) {
-          const t = i / n * Math.PI * 2;
-          const hx = 16 * Math.sin(t) ** 3;
-          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-          parts.push({ x: r.x, y: r.y, vx: hx * s, vy: hy * s, a: 1, decay: rand(.010, .014), color: i % 2 ? c1 : c2, size: 2.2, grav: .02 });
+          const a = Math.random() * Math.PI * 2, z = rand(-1, 1), sp = S * sc * Math.sqrt(1 - z * z) * rand(.92, 1.05);
+          add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, o()));
         }
-      } else {                                 // พลุวงกลม
-        const n = Math.floor(rand(70, 110)), sp = rand(3, 5.5);
-        for (let i = 0; i < n; i++) {
-          const ang = Math.random() * Math.PI * 2, v = Math.sqrt(Math.random()) * sp;
-          parts.push({ x: r.x, y: r.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, a: 1, decay: rand(.010, .02), color: Math.random() < .7 ? c1 : c2, size: rand(1.5, 2.6), grav: G * .6 });
+      };
+      switch (r.type) {
+        case 'peony':  sphere(130 * sz, rand(5, 6.5) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.6) })); break;
+        case 'chrys':  sphere(140 * sz, rand(5.5, 7) * sz, () => ({ color: c2, trail: c1, decay: rand(.008, .012) })); break;
+        case 'willow': sphere(110, rand(3.5, 4.8), () => ({ color: '#ffcf6e', trail: '#ffb347', drag: .955, grav: .03, decay: rand(.0045, .007), size: 1.8 })); break;
+        case 'crackle': sphere(110, rand(4.5, 6), () => ({ color: '#fff1c1', flicker: true, crackle: true, size: 1.8 })); break;
+        case 'double':
+          sphere(110, rand(5.5, 6.5), () => ({ color: c1, size: 2.2 }));
+          sphere(70, rand(2.5, 3.2), () => ({ color: c2 })); break;
+        case 'ring': {
+          const n = 90, S = rand(5, 6) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
+          for (let i = 0; i < n; i++) {
+            const a = i / n * Math.PI * 2, vx = Math.cos(a) * S, vy = Math.sin(a) * S * tilt;
+            add(P(x, y, vx * Math.cos(rot) - vy * Math.sin(rot), vx * Math.sin(rot) + vy * Math.cos(rot),
+              { color: c1, size: 2.3, decay: rand(.012, .015) }));
+          }
+          sphere(30, 1.5, () => ({ color: c2, size: 1.6 })); break;
         }
+        case 'heart': {
+          const n = 100, s = rand(.24, .3) * sc;
+          for (let i = 0; i < n; i++) {
+            const t = i / n * Math.PI * 2;
+            const hx = 16 * Math.sin(t) ** 3;
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            add(P(x, y, hx * s, hy * s, { color: i % 2 ? c1 : c2, size: 2.3, grav: .015, drag: .965, decay: rand(.01, .013) }));
+          }
+          break;
+        }
+        case 'palm': {
+          const arms = Math.floor(rand(7, 10));
+          for (let k = 0; k < arms; k++) {
+            const a = k / arms * Math.PI * 2 + rand(-.1, .1);
+            for (let j = 0; j < 5; j++) {
+              const sp = rand(3.5, 6.5) * sc;
+              add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#ffd88a', trail: '#ff9a3c', size: 2.6, grav: .05, decay: rand(.009, .013) }));
+            }
+          }
+          break;
+        }
+        case 'text':
+          sphere(220, 7.5, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', trail: '#ffb347', decay: rand(.007, .011), size: 2.2 }));
+          sphere(120, 4, () => ({ color: '#ff9ec0', flicker: true, crackle: true, size: 1.8 }));
+          break;
       }
+      for (let i = 0; i < 14; i++) {                         // แกนกลางสว่างวาบ
+        const a = Math.random() * Math.PI * 2, sp = rand(.5, 2);
+        add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#fff', size: 3, decay: .08, grav: 0 }));
+      }
+      flash = Math.min(.9, flash + (r.type === 'text' ? .9 : .35 * sz));
+      flashEl.style.setProperty('--fx', x + 'px'); flashEl.style.setProperty('--fy', y + 'px');
+
+      // 🔊 เสียง: ตำแหน่งซ้าย/ขวา + ระยะไกล (ลูกสูง = ไกลกว่า)
+      if (vol > 0) {
+        const so = { pan: panOf(x),
+          dist: r.type === 'text' ? .12 : Math.max(0, Math.min(1, .2 + (1 - y / H) * .45 + rand(-.08, .08))) };
+        SFX.boom((r.type === 'text' ? 1.8 : rand(.75, 1.1) * sz) * vol, so);
+        if (r.type === 'crackle' || r.type === 'text') SFX.crackle(.55, vol, so);
+        if (['willow', 'chrys', 'palm', 'text'].includes(r.type)) SFX.sizzle(vol, so, r.type === 'willow' ? 3.8 : 2.4);
+      }
+      if (r.onBurst) r.onBurst(x, y);
+    }
+
+    // ประกายไฟรวมตัวเป็นตัวหนังสือ
+    function text(bx, by) {
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      const o = off.getContext('2d', { willReadFrequently: true });
+      const font = s => `700 ${s}px Mali, sans-serif`;
+      o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+      o.font = font(100);
+      const s1 = Math.min(90, 100 * W * .88 / o.measureText(NEW_YEAR.line1).width);
+      const s2 = Math.min(s1 * 1.9, 100 * W * .6 / o.measureText(NEW_YEAR.line2).width);
+      const y1 = Math.max(70, H * .17), y2 = y1 + s1 * .55 + s2 * .62;
+      o.font = font(s1); o.fillText(NEW_YEAR.line1, W / 2, y1);
+      o.font = font(s2); o.fillText(NEW_YEAR.line2, W / 2, y2);
+      const step = Math.max(3, Math.round(s1 / 10)), split = y1 + s1 * .6;
+      const data = o.getImageData(0, 0, W, H).data;
+      texts = [];
+      for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+        if (data[(y * W + x) * 4 + 3] < 128) continue;
+        const ang = Math.random() * Math.PI * 2, sp = rand(1, 9);
+        const color = Math.random() < .12 ? '#ffffff'
+          : y < split ? pick(['#ff9ec0', '#ffc2d9', '#ff6b9d']) : pick(['#ffd166', '#ffe9a3', '#ffb347']);
+        texts.push({ x: bx, y: by, px: bx, py: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          tx: x, ty: y, t: 0, hold: rand(16, 34), size: step * .65, color, free: false, a: 1, decay: 0 });
+      }
+      ensureLoop();
+      return y2 + s2 * .55;
+    }
+    function releaseText() {
+      texts.forEach(p => { p.free = true; p.vx = rand(-.8, .8); p.vy = rand(-1.6, .4); p.a = 1; p.decay = rand(.006, .013); });
+      ensureLoop();
     }
 
     function frame() {
+      const now = performance.now();
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,.2)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
 
-      if (running && Math.random() < .035) launch();
+      if (auto && Math.random() < (now < finaleUntil ? .1 : .035)) launch();
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
-        r.px = r.x; r.py = r.y;
-        r.x += r.vx; r.y += r.vy; r.vy += G;
-        ctx.strokeStyle = r.color; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(r.px, r.py + 6); ctx.lineTo(r.x, r.y); ctx.stroke();
-        if (r.vy >= -0.5) { explode(r); rockets.splice(i, 1); }
+        r.px = r.x; r.py = r.y; r.x += r.vx; r.y += r.vy; r.vy += RG;
+        add(P(r.x, r.y, rand(-.35, .35), rand(.3, 1.2), { color: Math.random() < .5 ? '#ffd9a0' : '#ff9a3c', size: 1.3, decay: rand(.03, .06), grav: .02, drag: .96 }));
+        ctx.globalAlpha = 1; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(r.px, r.py); ctx.lineTo(r.x, r.y); ctx.stroke();
+        if (r.vy >= -.4) { rockets.splice(i, 1); explode(r); }
       }
+
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.vx *= .97; p.vy = p.vy * .97 + p.grav;
+        p.px = p.x; p.py = p.y;
+        p.vx *= p.drag; p.vy = p.vy * p.drag + p.grav;
         p.x += p.vx; p.y += p.vy; p.a -= p.decay;
-        if (p.a <= 0) { parts.splice(i, 1); continue; }
-        ctx.globalAlpha = p.a; ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        if (p.trail && parts.length < MAX * .85 && Math.random() < .45)
+          parts.push(P(p.x, p.y, p.vx * .15, p.vy * .15, { color: p.trail, size: p.size * .6, decay: rand(.03, .05), grav: .015, drag: .9 }));
+        if (p.crackle && p.a < .35 && Math.random() < .1) {
+          p.crackle = false;
+          for (let k = 0; k < 4; k++) {
+            const a = Math.random() * 6.28;
+            parts.push(P(p.x, p.y, Math.cos(a) * 1.6, Math.sin(a) * 1.6, { color: '#ffffff', size: 1.2, decay: .07, grav: .01 }));
+          }
+        }
+        if (p.a <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+        if (p.flicker && Math.random() < .45) continue;
+        ctx.globalAlpha = Math.min(1, p.a * 1.2); ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
 
-      if (running || rockets.length || parts.length) requestAnimationFrame(frame);
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const p = texts[i]; let al;
+        p.px = p.x; p.py = p.y; p.t++;
+        if (p.free) {
+          p.vx *= .985; p.vy = p.vy * .985 + .035; p.x += p.vx; p.y += p.vy; p.a -= p.decay;
+          if (p.a <= 0) { texts[i] = texts[texts.length - 1]; texts.pop(); continue; }
+          al = p.a * .7;
+        } else if (p.t < p.hold) {
+          p.vx *= .92; p.vy = p.vy * .92 + .03; p.x += p.vx; p.y += p.vy; al = .7;
+        } else {
+          const k = Math.min(.16, (p.t - p.hold) * .005);
+          p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
+          const d = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y);
+          al = d > 3 ? .6 : (Math.random() < .015 ? .9 : .2);
+        }
+        ctx.globalAlpha = al; ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+
+      if (flash > .01) { flash *= .88; flashEl.style.opacity = flash; }
+      else if (flash) { flash = 0; flashEl.style.opacity = 0; }
+
+      ctx.globalAlpha = 1;
+      if (auto || rockets.length || parts.length || texts.length) requestAnimationFrame(frame);
       else { loopOn = false; ctx.clearRect(0, 0, W, H); }
     }
     function ensureLoop() { if (!loopOn) { loopOn = true; requestAnimationFrame(frame); } }
 
     return {
-      start() { running = true; ensureLoop(); },
-      stop() { running = false; },
-      burst(n = 5) { for (let i = 0; i < n; i++) setTimeout(launch, i * 220); }
-    };
-  })();
-
-  /* ---------- เสียงเอฟเฟกต์ (คลิกกุญแจ / ปลดล็อก) ---------- */
-  const Sfx = (() => {
-    let ac = null;
-    function ctx() {
-      try {
-        if (!ac) {
-          const A = window.AudioContext || window.webkitAudioContext;
-          if (!A) return null;
-          ac = new A();
-        }
-        if (ac.state === 'suspended') ac.resume();
-      } catch (e) { return null; }
-      return ac;
-    }
-    function tone(freq, dur, { type = 'square', vol = .12, delay = 0, slide = .5 } = {}) {
-      const a = ctx(); if (!a) return;
-      const t = a.currentTime + delay;
-      const o = a.createOscillator(), g = a.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(a.destination);
-      o.start(t); o.stop(t + dur + .05);
-    }
-    return {
-      prime: ctx,
-      click() { tone(2400, .03, { vol: .1 }); tone(1300, .05, { vol: .08, delay: .05 }); },
-      unlock() {
-        tone(700, .08, { vol: .15, slide: .6 });
-        [1047, 1319, 1568, 2093].forEach((f, i) =>
-          tone(f, .35, { type: 'sine', vol: .1, delay: .12 + i * .08, slide: 1 }));
-      }
+      launch, text, releaseText,
+      start() { auto = true; ensureLoop(); },
+      stop() { auto = false; finaleUntil = 0; },
+      burst(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => launch(), i * 220); },
+      finale(ms) {
+        auto = true; finaleUntil = performance.now() + ms;
+        for (let i = 0; i < 5; i++)
+          setTimeout(() => launch({ x: W * (.15 + .175 * i), type: pick(['willow', 'chrys', 'peony', 'crackle']) }), 200 + i * 180);
+        ensureLoop();
+      },
+      sparkle(x, y, n = 3, pw = 1) {
+        for (let i = 0; i < n; i++)
+          add(P(x, y, rand(-1.5, 1.5) * pw, rand(-2.6, .4) * pw, { color: pick(['#fff3b0', '#ffd166', '#ff9a2e']), size: 1.4, decay: rand(.035, .07), grav: .09, drag: .97 }));
+        ensureLoop();
+      },
+      setVolume(v) { vol = v; }
     };
   })();
 
@@ -515,18 +1119,14 @@
     const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
     let idx = 0, fadeTimer;
-
     if (SONGS.length < 2) nextBtn.style.display = 'none';
 
     function load(i) {
       idx = (i + SONGS.length) % SONGS.length;
       const s = SONGS[idx];
       player.classList.remove('error');
-      audio.src = s.src;
-      audio.loop = SONGS.length === 1;
-      tEl.textContent = s.title;
-      aEl.textContent = s.artist;
-      fill.style.width = '0';
+      audio.src = s.src; audio.loop = SONGS.length === 1;
+      tEl.textContent = s.title; aEl.textContent = s.artist; fill.style.width = '0';
     }
     function fadeIn() {
       clearInterval(fadeTimer);
@@ -536,25 +1136,18 @@
         if (audio.volume >= 1) clearInterval(fadeTimer);
       }, 100);
     }
-    function play() {
-      fadeIn();
-      const pr = audio.play();
-      if (pr) pr.catch(() => {});
-    }
+    function play() { fadeIn(); const pr = audio.play(); if (pr) pr.catch(() => {}); }
     function pause() { audio.pause(); }
 
     audio.addEventListener('play',  () => { player.classList.add('playing');    btn.innerHTML = ICON_PAUSE; });
     audio.addEventListener('pause', () => { player.classList.remove('playing'); btn.innerHTML = ICON_PLAY; });
-    audio.addEventListener('timeupdate', () => {
-      if (audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
-    });
+    audio.addEventListener('timeupdate', () => { if (audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100) + '%'; });
     audio.addEventListener('ended', () => { if (SONGS.length > 1) { load(idx + 1); play(); } });
     audio.addEventListener('error', () => {
       player.classList.add('error');
       tEl.textContent = 'ยังไม่พบไฟล์เพลง 🎵';
       aEl.textContent = `วางไฟล์ ${SONGS[idx].src} ไว้โฟลเดอร์เดียวกันนะ`;
     });
-
     btn.innerHTML = ICON_PLAY;
     btn.addEventListener('click', () => audio.paused ? play() : pause());
     nextBtn.addEventListener('click', () => { load(idx + 1); play(); });
@@ -563,7 +1156,6 @@
       const r = bar.getBoundingClientRect();
       audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
     });
-
     load(0);
     return { play, pause };
   })();
@@ -572,12 +1164,97 @@
   function go(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     $(id).scrollTop = 0;
-    if (id === 'gf' || id === 'mom') { Fireworks.start(); Fireworks.burst(6); }
-    else Fireworks.stop();
+    $('skyline').classList.toggle('hide', id !== 'intro');
+    if (id === 'gf' || id === 'mom') { FX.setVolume(PAGE_FIREWORK_VOLUME); FX.start(); FX.burst(6); }
+    else FX.stop();
     if (id === 'home') Music.pause();
     if (id === 'lock') resetPin();
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  /* =====================================================
+     🔥 ฉากจุดพลุ
+     ===================================================== */
+  (() => {
+    const match = $('match'), flame = match.querySelector('.flame'), top = $('introTop');
+    const svg = $('fuseSvg'), path = $('fusePath'), spark = $('fuseSpark'), tip = $('fuseTip');
+    const tube = $('tube'), launcher = $('launcher'), ny = $('ny');
+    const L = path.getTotalLength(), end = path.getPointAtLength(L);
+    tip.style.left = end.x + 'px'; tip.style.top = end.y + 'px';
+    path.style.strokeDasharray = `${L} ${L}`;
+    let mx = 0, my = 0, drag = null, lit = false;
+
+    const scr = p => { const r = svg.getBoundingClientRect(); return { x: r.left + p.x * r.width / 200, y: r.top + p.y * r.height / 110 }; };
+    const flamePt = () => { const r = flame.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .55 }; };
+    const place = () => match.style.transform = `translate(${mx}px,${my}px)`;
+
+    match.addEventListener('pointerdown', e => {
+      if (lit) return;
+      e.preventDefault(); SFX.init();
+      match.setPointerCapture(e.pointerId);
+      match.style.transition = 'none'; match.classList.add('dragging');
+      drag = { x: e.clientX - mx, y: e.clientY - my };
+    });
+    match.addEventListener('pointermove', e => {
+      if (!drag || lit) return;
+      mx = e.clientX - drag.x; my = e.clientY - drag.y; place();
+      const f = flamePt(), t = scr(end), d = Math.hypot(f.x - t.x, f.y - t.y);
+      tip.classList.toggle('near', d < 70);
+      if (d < 34) ignite();
+    });
+    const up = () => {
+      if (!drag) return;
+      drag = null; match.classList.remove('dragging');
+      if (lit) return;
+      tip.classList.remove('near');
+      match.style.transition = 'transform .5s cubic-bezier(.3,1.5,.5,1)';
+      mx = 0; my = 0; place();
+    };
+    match.addEventListener('pointerup', up);
+    match.addEventListener('pointercancel', up);
+
+    function ignite() {
+      lit = true; drag = null;
+      match.classList.remove('dragging');
+      tip.classList.add('hide'); top.classList.add('hide');
+      match.style.transition = 'transform 1s ease-in, opacity 1s';
+      mx += 90; my += 160;
+      match.style.transform = `translate(${mx}px,${my}px) rotate(35deg)`;
+      match.classList.add('used');
+
+      const stopHiss = SFX.fuse();
+      spark.classList.add('on');
+      const t0 = performance.now(), dur = 2300;
+      (function step(now) {
+        const k = Math.min(1, (now - t0) / dur), len = L * (1 - k);
+        path.style.strokeDasharray = `${len} ${L}`;
+        const p = path.getPointAtLength(len);
+        spark.style.left = p.x + 'px'; spark.style.top = p.y + 'px';
+        const s = scr(p); FX.sparkle(s.x, s.y, 3);
+        if (k < 1) requestAnimationFrame(step);
+        else { stopHiss(); fire(); }
+      })(t0);
+    }
+
+    function fire() {
+      spark.classList.remove('on');
+      tube.classList.add('fire');
+      const r = tube.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top;
+      FX.sparkle(x, y, 40, 2.2);
+      FX.launch({
+        x, y, tx: innerWidth / 2, ty: innerHeight * .3, type: 'text', pal: ['#ffd166', '#ffffff'], size: 1.2, whistle: true,
+        onBurst: (bx, by) => {
+          const bottom = FX.text(bx, by);
+          ny.style.top = Math.min(bottom + 30, innerHeight - 230) + 'px';
+          FX.finale(7000);
+          setTimeout(() => ny.classList.add('show'), 2300);
+        }
+      });
+      setTimeout(() => launcher.classList.add('spent'), 700);
+    }
+
+    $('nyBtn').addEventListener('click', () => { FX.releaseText(); go('home'); });
+  })();
 
   /* ---------- ใส่รหัส ---------- */
   const dotsEl = $('dots'), msgEl = $('msg'), lockBox = $('lockBox'), lockIcon = $('lockIcon'), keypad = $('keypad');
@@ -591,10 +1268,7 @@
     b.addEventListener('click', () => k === '⌫' ? del() : press(k));
     keypad.appendChild(b);
   });
-
-  function updateDots() {
-    [...dotsEl.children].forEach((d, i) => d.classList.toggle('filled', i < pin.length));
-  }
+  function updateDots() { [...dotsEl.children].forEach((d, i) => d.classList.toggle('filled', i < pin.length)); }
   function resetPin() { pin = ''; checking = false; msgEl.textContent = ''; lockIcon.textContent = '🔒'; updateDots(); }
   function del() { if (checking) return; pin = pin.slice(0, -1); updateDots(); }
   function press(d) {
@@ -602,15 +1276,13 @@
     pin += d; msgEl.textContent = ''; updateDots();
     if (pin.length === PASSWORD.length) {
       checking = true;
-      // เริ่มเพลงทันทีตอนกดถูก (มือถือจะยอมเล่นเสียงเฉพาะตอนที่ผู้ใช้กดเท่านั้น)
-      if (pin === PASSWORD) { Music.play(); Sfx.prime(); }
+      if (pin === PASSWORD) { Music.play(); SFX.init(); }
       setTimeout(check, 250);
     }
   }
   function check() {
     if (pin === PASSWORD) {
-      lockIcon.textContent = '🔓';
-      msgEl.textContent = 'ถูกต้องงง! 💖';
+      lockIcon.textContent = '🔓'; msgEl.textContent = 'ถูกต้องงง! 💖';
       setTimeout(() => go('gf'), 700);
     } else {
       lockBox.classList.add('shake');
@@ -644,7 +1316,6 @@
           </figure>`).join('')}
       </div>`;
   }
-
   const lightbox = $('lightbox'), lbImg = $('lbImg'), lbCap = $('lbCap');
   lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
 
@@ -657,20 +1328,125 @@
     paper.scrollTop = 0;
     onCloseLetter = onClose;
     modal.classList.add('show');
-    Fireworks.burst(4);
+    FX.burst(4);
   }
   paper.addEventListener('click', e => {
     const pol = e.target.closest('.polaroid');
     if (!pol || pol.classList.contains('missing')) return;
     const p = PHOTOS[pol.dataset.i];
-    lbImg.src = p.src;
-    lbCap.textContent = p.caption;
+    lbImg.src = p.src; lbCap.textContent = p.caption;
     lightbox.classList.add('show');
   });
   $('closeBtn').addEventListener('click', () => {
     modal.classList.remove('show');
     if (onCloseLetter) setTimeout(onCloseLetter, 300);
   });
+
+  /* =====================================================
+     💐 ช่อดอกไม้ + กลีบดอกไม้โปรย
+     ===================================================== */
+  function bouquetSVG() {
+    const R = Math.PI / 180;
+    const leaf = (x, y, a, c) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="21" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`;
+    const daisy = (x, y, r, c, d) => {
+      let s = '';
+      for (let a = 0; a < 360; a += 45)
+        s += `<ellipse cx="${x}" cy="${y - r * .55}" rx="${r * .3}" ry="${r * .55}" fill="${c}" stroke="rgba(0,0,0,.08)" transform="rotate(${a} ${x} ${y})"/>`;
+      return s + `<circle cx="${x}" cy="${y}" r="${r * .32}" fill="${d}"/>`;
+    };
+    const rose = (x, y, r, c, d) => {
+      let s = '';
+      for (let a = 0; a < 360; a += 72)
+        s += `<circle cx="${x + Math.cos(a * R) * r * .42}" cy="${y + Math.sin(a * R) * r * .42}" r="${r * .58}" fill="${c}"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="${d}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r * .48}" fill="${c}"/>`;
+      s += `<path d="M${x - r * .28} ${y + r * .05} a${r * .28} ${r * .28} 0 1 1 ${r * .3} ${r * .26} a${r * .16} ${r * .16} 0 1 1 ${-r * .06} ${-r * .3}" fill="none" stroke="${d}" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>`;
+      return s;
+    };
+    const flowers = [
+      [64, 34, 14, '#c39bff', '#7e57c2', daisy], [98, 30, 15, '#ffffff', '#ffc94d', daisy],
+      [34, 44, 11, '#ffb3cc', '#ff6b9d', daisy], [128, 42, 12, '#ffd1a3', '#ff8a3c', rose],
+      [80, 54, 20, '#ff5c8a', '#a3134a', rose],  [48, 66, 17, '#ffd166', '#e08a00', daisy],
+      [112, 66, 17, '#ff9ec0', '#d84a80', rose], [80, 86, 15, '#ff4d6d', '#9e0f30', rose],
+    ];
+    let breath = '';
+    for (let i = 0; i < 22; i++)
+      breath += `<circle cx="${rand(24, 136).toFixed(1)}" cy="${rand(16, 92).toFixed(1)}" r="${rand(1.6, 2.8).toFixed(1)}" fill="#fff"/>`;
+    return `<svg viewBox="0 0 160 220" width="100%" height="100%" aria-hidden="true">
+      <path d="M6 66 Q40 86 80 80 Q120 86 154 66 L82 214 L78 214 Z" fill="#f9c6d6"/>
+      ${leaf(26, 78, -50, '#4fae6e')}${leaf(134, 76, 50, '#4fae6e')}${leaf(20, 54, -72, '#3f9d5c')}
+      ${leaf(140, 52, 72, '#3f9d5c')}${leaf(56, 96, -18, '#5cbf7a')}${leaf(104, 96, 18, '#5cbf7a')}
+      ${breath}
+      ${flowers.map(f => f[5](f[0], f[1], f[2], f[3], f[4])).join('')}
+      <path d="M22 98 Q80 118 138 98 L82 214 L78 214 Z" fill="#fff2f6" stroke="#f3b6c9" stroke-width="1.5"/>
+      <path d="M80 110 L80 212 M54 106 L79 210 M106 106 L81 210" stroke="#f6cad8" stroke-width="1.2"/>
+      <g fill="#e23d74">
+        <path d="M80 126 C62 108 46 120 56 132 C63 139 74 132 80 126Z"/>
+        <path d="M80 126 C98 108 114 120 104 132 C97 139 86 132 80 126Z"/>
+        <path d="M78 127 L64 156 L71 153 L73 160 L81 129Z"/>
+        <path d="M82 127 L96 156 L89 153 L87 160 L79 129Z"/>
+      </g>
+      <circle cx="80" cy="126" r="5.5" fill="#b8275a"/>
+    </svg>`;
+  }
+
+  function petals(n) {
+    const colors = [['#ffd1e1', '#ff8fb3'], ['#ffffff', '#ffd1e1'], ['#ffe9a3', '#ffc04d'], ['#ffc2d1', '#ff5c8a']];
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div'), [a, b] = pick(colors), w = rand(9, 15);
+      el.className = 'petal';
+      el.style.cssText = `left:${rand(0, 100)}vw;width:${w}px;height:${w * 1.3}px;background:linear-gradient(135deg,${a},${b});--dur:${rand(4, 7)}s;--delay:${rand(0, 1.6)}s;--dx:${rand(-90, 90)}px;--rot:${rand(-540, 540)}deg`;
+      el.addEventListener('animationend', () => el.remove());
+      document.body.appendChild(el);
+    }
+  }
+
+  /* =====================================================
+     🎁 ตู้กดของขวัญคุณแม่
+     ===================================================== */
+  (() => {
+    const vm = $('vm'), btn = $('vmBtn'), lcd = $('lcd'), tray = $('vmTray'), target = $('vmTarget');
+    const glass = $('vmGlass'), hint = $('vmHint'), stage = $('giftStage');
+    $('bouquet').innerHTML = bouquetSVG();
+    let state = 'idle';
+
+    btn.addEventListener('click', () => {
+      if (state !== 'idle') return;
+      state = 'busy'; btn.disabled = true;
+      SFX.init(); SFX.beep();
+      lcd.innerHTML = 'กำลังจัดส่ง<br>รอแป๊บนะครับ';
+      hint.textContent = 'ของขวัญกำลังออกมาแล้ว ⏳';
+      target.classList.add('turning');
+      SFX.motor(1.2);
+      setTimeout(() => {                                   // ของหล่น
+        const it = target.querySelector('.it'), ir = it.getBoundingClientRect(), gr = glass.getBoundingClientRect();
+        it.style.zIndex = 5; it.style.animation = 'none';
+        it.style.transition = 'transform .5s cubic-bezier(.55,0,1,.45)';
+        it.style.transform = `translateY(${gr.bottom - ir.top + 10}px) scale(1.15) rotate(30deg)`;
+      }, 1200);
+      setTimeout(() => {                                   // ลงช่องรับของ
+        tray.classList.add('has'); vm.classList.add('shake');
+        SFX.thunk();
+        if (navigator.vibrate) navigator.vibrate(80);
+        lcd.innerHTML = 'หยิบของได้<br>เลยครับ 💐';
+        hint.textContent = 'แตะที่ช่องรับของด้านล่างตู้เลยครับ 👇';
+        state = 'ready';
+      }, 1700);
+    });
+    vm.addEventListener('animationend', e => { if (e.animationName === 'vmShake') vm.classList.remove('shake'); });
+
+    tray.addEventListener('click', () => {
+      if (state !== 'ready') return;
+      state = 'done';
+      SFX.chime();
+      vm.classList.add('gone'); hint.classList.add('hide');
+      setTimeout(() => {
+        vm.style.display = 'none'; hint.style.display = 'none';
+        stage.classList.add('show');
+        petals(30);
+        FX.burst(3);
+      }, 550);
+    });
+  })();
 
   /* ---------- ลูกกุญแจ (SVG) ---------- */
   function keySVG(i) {
@@ -695,47 +1471,36 @@
     const hint = area.querySelector('.swipe-hint'), hintText = area.querySelector('.hint-text');
     key.innerHTML = keySVG(i);
 
-    /* ===== ลากกุญแจไปไข ===== */
     let kx = 0, ky = 0, kdrag = null, busy = false;
     const keyPos = (x, y, ry = 0) =>
       key.style.transform = `translate(${x}px,${y}px) perspective(300px) rotateY(${ry}deg)`;
     keyPos(0, 0);
 
-    // ระยะจากปลายกุญแจถึงรูกุญแจ
     function gap() {
       const k = key.getBoundingClientRect(), h = hole.getBoundingClientRect();
-      return {
-        dx: (h.left + h.width / 2) - (k.left + k.width / 2),
-        dy: (h.top + h.height / 2) - (k.top + k.height * .03)
-      };
+      return { dx: (h.left + h.width / 2) - (k.left + k.width / 2), dy: (h.top + h.height / 2) - (k.top + k.height * .03) };
     }
 
     key.addEventListener('pointerdown', e => {
       if (busy) return;
-      e.preventDefault();
-      Sfx.prime();
+      e.preventDefault(); SFX.init();
       key.setPointerCapture(e.pointerId);
       key.style.transition = 'none';
-      key.classList.add('dragging');
-      env.classList.add('paused');
+      key.classList.add('dragging'); env.classList.add('paused');
       kdrag = { x: e.clientX - kx, y: e.clientY - ky };
     });
     key.addEventListener('pointermove', e => {
       if (!kdrag) return;
-      kx = e.clientX - kdrag.x;
-      ky = e.clientY - kdrag.y;
-      keyPos(kx, ky);
+      kx = e.clientX - kdrag.x; ky = e.clientY - kdrag.y; keyPos(kx, ky);
       const g = gap();
       lock.classList.toggle('near', Math.hypot(g.dx, g.dy) < 50);
     });
     const keyEnd = () => {
       if (!kdrag) return;
-      kdrag = null;
-      key.classList.remove('dragging');
+      kdrag = null; key.classList.remove('dragging');
       const g = gap();
-      if (Math.hypot(g.dx, g.dy) < 50) {
-        unlock(g);
-      } else {                                  // ไม่ถึง → เด้งกลับ
+      if (Math.hypot(g.dx, g.dy) < 50) unlock(g);
+      else {
         lock.classList.remove('near');
         key.style.transition = 'transform .45s cubic-bezier(.3,1.5,.5,1)';
         kx = 0; ky = 0; keyPos(0, 0);
@@ -750,37 +1515,23 @@
       key.classList.add('used');
       lock.classList.remove('near', 'wiggle');
       kx += g.dx; ky += g.dy;
-
-      // 1) ดูดเข้าหารูกุญแจ
-      key.style.transition = 'transform .3s ease-out';
-      keyPos(kx, ky);
-      // 2) เสียบเข้าไป
+      key.style.transition = 'transform .3s ease-out'; keyPos(kx, ky);
       setTimeout(() => {
         key.style.transition = 'transform .25s ease-in, clip-path .25s ease-in';
-        key.classList.add('inserted');
-        keyPos(kx, ky - 14);
-        Sfx.click();
+        key.classList.add('inserted'); keyPos(kx, ky - 14); SFX.click();
       }, 330);
-      // 3) หมุนกุญแจ
       setTimeout(() => {
         key.style.transition = 'transform .55s ease-in-out, clip-path .25s';
-        keyPos(kx, ky - 14, 180);
-        Sfx.click();
+        keyPos(kx, ky - 14, 180); SFX.click();
       }, 650);
-      // 4) แม่กุญแจเด้งเปิด
       setTimeout(() => {
-        lock.classList.add('open');
-        Sfx.unlock();
+        lock.classList.add('open'); SFX.unlock();
         if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
       }, 1200);
-      // 5) แม่กุญแจหล่น ริบบิ้นหลุด พลุยิง
       setTimeout(() => {
-        lock.classList.add('fall');
-        env.classList.add('unlocked');
-        zone.classList.add('gone');
-        Fireworks.burst(3);
+        lock.classList.add('fall'); env.classList.add('unlocked'); zone.classList.add('gone');
+        FX.burst(3);
       }, 1650);
-      // 6) พร้อมให้เลื่อนเปิดซอง
       setTimeout(() => {
         env.classList.remove('locked', 'paused');
         hintText.textContent = 'ใช้นิ้วเลื่อนขึ้นเพื่อดึงจดหมายออกมา 💌';
@@ -788,9 +1539,7 @@
       }, 2250);
     }
 
-    /* ===== เลื่อนนิ้วขึ้นเพื่อดึงจดหมาย ===== */
     let startY = null, p = 0, opened = false, zTimer;
-
     function render(v) {
       flap.style.transform = `rotateX(${v * 180}deg)`;
       letter.style.transform = `translateY(${-Math.max(0, (v - .35) / .65) * 120}px)`;
@@ -803,9 +1552,8 @@
       zTimer = setTimeout(() => flap.style.zIndex = t === 1 ? 1 : 4, t === 1 ? 250 : 550);
       p = t; render(t);
     }
-
     env.addEventListener('pointerdown', e => {
-      if (env.classList.contains('locked')) {   // ยังไม่ไขกุญแจ → แม่กุญแจสั่น
+      if (env.classList.contains('locked')) {
         if (!busy) {
           lock.classList.remove('wiggle'); void lock.offsetWidth; lock.classList.add('wiggle');
           hint.classList.remove('nudge'); void hint.offsetWidth; hint.classList.add('nudge');
@@ -828,8 +1576,7 @@
       if (startY === null) return;
       startY = null;
       if (p > .45) {
-        opened = true;
-        animateTo(1);
+        opened = true; animateTo(1);
         setTimeout(() => openLetter(env.dataset.letter, () => { opened = false; animateTo(0); }), 900);
       } else animateTo(0);
     };
