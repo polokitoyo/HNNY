@@ -25,7 +25,7 @@
   .bld{position:absolute;bottom:0;border-radius:2px 2px 0 0;
     background:radial-gradient(circle,rgba(255,210,130,.5) 1px,transparent 1.8px) 3px 8px/8px 12px,linear-gradient(#171030,#0a0618)}
   #skyflash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;
-    background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,236,210,.45),rgba(255,200,160,.12) 35%,transparent 70%)}
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,236,210,.5),rgba(255,200,160,.15) 35%,transparent 70%)}
   #fireworks{position:fixed;inset:0;z-index:1;pointer-events:none}
 
   /* ---------- หน้า ---------- */
@@ -653,7 +653,7 @@
   })();
 
   /* =====================================================
-     🎆 พลุ (แสดงผลภาพอย่างเดียว ปราศจากเสียง 100%)
+     🎆 พลุสวยงาม (ไม่มีเสียง 100%)
      ===================================================== */
   const FX = (() => {
     const c = $('fireworks'), ctx = c.getContext('2d'), flashEl = $('skyflash');
@@ -696,15 +696,15 @@
         }
       };
       switch (r.type) {
-        case 'peony':  sphere(80 * sz, rand(5, 6) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.4) })); break;
-        case 'chrys':  sphere(90 * sz, rand(5.5, 6.5) * sz, () => ({ color: c2, size: rand(1.6, 2.2) })); break;
-        case 'willow': sphere(70, rand(3.5, 4.5), () => ({ color: '#ffcf6e', drag: .955, grav: .03, decay: rand(.012, .018), size: 1.6 })); break;
-        case 'crackle': sphere(70, rand(4.5, 5.5), () => ({ color: '#fff1c1', size: 1.6 })); break;
+        case 'peony':  sphere(90 * sz, rand(5, 6.5) * sz, () => ({ color: Math.random() < .75 ? c1 : c2, size: rand(1.8, 2.4) })); break;
+        case 'chrys':  sphere(100 * sz, rand(5.5, 7) * sz, () => ({ color: c2, size: rand(1.6, 2.2) })); break;
+        case 'willow': sphere(80, rand(3.5, 4.8), () => ({ color: '#ffcf6e', drag: .955, grav: .03, decay: rand(.012, .018), size: 1.6 })); break;
+        case 'crackle': sphere(80, rand(4.5, 6), () => ({ color: '#fff1c1', size: 1.6 })); break;
         case 'double':
-          sphere(70, rand(5, 6), () => ({ color: c1, size: 2 }));
-          sphere(40, rand(2.5, 3), () => ({ color: c2 })); break;
+          sphere(80, rand(5.5, 6.5), () => ({ color: c1, size: 2 }));
+          sphere(50, rand(2.5, 3.2), () => ({ color: c2 })); break;
         case 'ring': {
-          const n = 60, S = rand(5, 5.5) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
+          const n = 70, S = rand(5, 6) * sc, rot = rand(0, Math.PI), tilt = rand(.3, 1);
           for (let i = 0; i < n; i++) {
             const a = i / n * Math.PI * 2, vx = Math.cos(a) * S, vy = Math.sin(a) * S * tilt;
             add(P(x, y, vx * Math.cos(rot) - vy * Math.sin(rot), vx * Math.sin(rot) + vy * Math.cos(rot),
@@ -713,7 +713,7 @@
           break;
         }
         case 'heart': {
-          const n = 70, s = rand(.22, .26) * sc;
+          const n = 80, s = rand(.24, .28) * sc;
           for (let i = 0; i < n; i++) {
             const t = i / n * Math.PI * 2;
             const hx = 16 * Math.sin(t) ** 3;
@@ -723,18 +723,18 @@
           break;
         }
         case 'palm': {
-          const arms = Math.floor(rand(6, 9));
+          const arms = Math.floor(rand(7, 10));
           for (let k = 0; k < arms; k++) {
             const a = k / arms * Math.PI * 2 + rand(-.1, .1);
-            for (let j = 0; j < 4; j++) {
-              const sp = rand(3.5, 6) * sc;
+            for (let j = 0; j < 5; j++) {
+              const sp = rand(3.5, 6.5) * sc;
               add(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, { color: '#ffd88a', size: 2.2, grav: .05, decay: rand(.015, .02) }));
             }
           }
           break;
         }
         case 'text':
-          sphere(140, 7, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', decay: rand(.01, .015), size: 2 }));
+          sphere(160, 7.5, () => ({ color: Math.random() < .6 ? '#ffd166' : '#ffffff', decay: rand(.01, .015), size: 2 }));
           break;
       }
       flash = Math.min(.9, flash + (r.type === 'text' ? .9 : .35 * sz));
@@ -829,14 +829,14 @@
 
     return {
       launch, text, releaseText,
-      burst(n = 3) { for (let i = 0; i < n; i++) setTimeout(() => launch(), i * 250); },
+      burst(n = 4) { for (let i = 0; i < n; i++) setTimeout(() => launch({ type: pick(['peony','chrys','willow','ring','palm']) }), i * 180); },
       finale(ms) {
-        for (let i = 0; i < 4; i++)
-          setTimeout(() => launch({ x: W * (.2 + .2 * i), type: pick(['willow', 'chrys', 'peony']) }), 200 + i * 200);
+        for (let i = 0; i < 6; i++)
+          setTimeout(() => launch({ x: W * (.15 + .14 * i), type: pick(['willow', 'chrys', 'peony', 'ring', 'heart']) }), 200 + i * 150);
       },
-      sparkle(x, y, n = 2, pw = 1) {
+      sparkle(x, y, n = 3, pw = 1) {
         for (let i = 0; i < n; i++)
-          add(P(x, y, rand(-1.2, 1.2) * pw, rand(-2, .4) * pw, { color: pick(['#fff3b0', '#ffd166']), size: 1.2, decay: .04 }));
+          add(P(x, y, rand(-1.5, 1.5) * pw, rand(-2.2, .4) * pw, { color: pick(['#fff3b0', '#ffd166', '#ff9ec0']), size: 1.4, decay: .04 }));
         ensureLoop();
       }
     };
@@ -911,7 +911,7 @@
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     $(id).scrollTop = 0;
     $('skyline').classList.toggle('hide', id !== 'intro');
-    if (id === 'gf' || id === 'mom') { FX.burst(3); }
+    if (id === 'gf' || id === 'mom') { FX.burst(4); }
     
     if (id === 'gf') {
       Music.play();
@@ -1083,7 +1083,7 @@
     paper.scrollTop = 0;
     onCloseLetter = onClose;
     modal.classList.add('show');
-    FX.burst(2);
+    FX.burst(3);
   }
   paper.addEventListener('click', e => {
     const pol = e.target.closest('.polaroid');
@@ -1197,7 +1197,7 @@
         vm.style.display = 'none'; hint.style.display = 'none';
         stage.classList.add('show');
         petals(30);
-        FX.burst(2);
+        FX.burst(3);
       }, 550);
     });
   })();
@@ -1284,7 +1284,7 @@
       }, 1200);
       setTimeout(() => {
         lock.classList.add('fall'); env.classList.add('unlocked'); zone.classList.add('gone');
-        FX.burst(2);
+        FX.burst(3);
       }, 1650);
       setTimeout(() => {
         env.classList.remove('locked', 'paused');
