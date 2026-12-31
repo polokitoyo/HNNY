@@ -610,15 +610,15 @@
   // 🎆 ตัวหนังสือที่พลุรวมตัวเป็น
   const NEW_YEAR = { line1: 'HAPPY NEW YEAR', line2: '2027' };
 
-  // 🔊 ปิดเสียงพลุตามที่ขอ (vol = 0)
-  const PAGE_FIREWORK_VOLUME = 0;
+  // 🔊 ความดังเสียงพลุ (0.35 = กำลังดี ไม่ดังเกินไป)
+  const PAGE_FIREWORK_VOLUME = 0.35;
 
   // 🎵 เพลงสำหรับหน้าแฟน
   const SONGS = [
     { src: 'song.mp3', title: 'คู่กัน', artist: 'Scrubb' },
   ];
 
-  // 📻 เพลงสำหรับคุณแม่ (ตู้เพลง 90s) - เปลี่ยนชื่อไฟล์ตรงนี้ได้เลย (เช่น mom_song.mp3)
+  // 📻 เพลงสำหรับคุณแม่ (ตู้เพลง 90s)
   const MOM_SONG_SRC = 'mom_song.mp3';
 
   // 📸 รูป
@@ -656,22 +656,127 @@
   })();
 
   /* =====================================================
-     🔊 เสียง (ปิดเสียงพลุ vol = 0)
+     🔊 เสียงพลุสมจริง
      ===================================================== */
   const SFX = (() => {
-    let ac = null;
+    let ac = null, master, comp, revIn, white, brown, curve;
+    const recent = {};
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const resume = () => { try { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+
+    function makeIR(sec) {
+      const rate = ac.sampleRate, len = Math.floor(rate * sec), buf = ac.createBuffer(2, len, rate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          const t = i / rate;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * Math.min(1, t / .03) * .55;
+        }
+      }
+      return buf;
+    }
+
+    function makeNoise() {
+      const len = ac.sampleRate * 3;
+      white = ac.createBuffer(1, len, ac.sampleRate);
+      brown = ac.createBuffer(1, len, ac.sampleRate);
+      const w = white.getChannelData(0), b = brown.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        w[i] = Math.random() * 2 - 1;
+        last = (last + .02 * w[i]) / 1.02;
+        b[i] = last * 3.5;
+      }
+    }
+
     function init() {
       if (ac) { if (ac.state === 'suspended') resume(); return ac; }
       const A = window.AudioContext || window.webkitAudioContext;
       if (!A) return null;
-      try { ac = new A(); if (ac.state === 'suspended') resume(); } catch (e) { ac = null; }
+      try {
+        ac = new A();
+        comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 6;
+        master = ac.createGain(); master.gain.value = .95;
+        master.connect(comp); comp.connect(ac.destination);
+        const conv = ac.createConvolver(), rlp = ac.createBiquadFilter(), rg = ac.createGain();
+        conv.buffer = makeIR(3.8); rlp.type = 'lowpass'; rlp.frequency.value = 2200; rg.gain.value = .9;
+        revIn = ac.createGain(); revIn.connect(conv); conv.connect(rlp); rlp.connect(rg); rg.connect(comp);
+        makeNoise();
+        const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050);
+        s.connect(ac.destination); s.start(0);
+        if (ac.state === 'suspended') resume();
+      } catch (e) { ac = null; }
       return ac;
     }
+
+    const live = () => (ac && ac.state === 'running') ? ac : null;
+    function ok(key, ms, max) {
+      const now = performance.now();
+      const arr = recent[key] = (recent[key] || []).filter(t => now - t < ms);
+      if (arr.length >= max) return false;
+      arr.push(now); return true;
+    }
+    function env(g, t, peak, atk, dec) {
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(.001, peak), t + atk);
+      g.gain.exponentialRampToValueAtTime(.0001, t + atk + dec);
+    }
+    function filt(type, f, q = .7) {
+      const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
+    }
+    function noise(buf, t, dur) {
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+      s.start(t, Math.random() * 2); s.stop(t + dur + .05); return s;
+    }
+    function bus(pan = 0, wet = .3) {
+      let p;
+      if (ac.createStereoPanner) { p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); }
+      else p = ac.createGain();
+      p.connect(master);
+      if (wet > 0) { const w = ac.createGain(); w.gain.value = wet; p.connect(w); w.connect(revIn); }
+      return p;
+    }
+
     return {
       init,
-      boom() {}, launch() {}, crackle() {}, sizzle() {}, fuse() { return () => {}; },
-      motor() {}, thunk() {}, beep() {}, chime() {}, click() {}, unlock() {}
+      boom(v = 1, o = {}) {
+        const a = live(); if (!a || !ok('boom', 450, 4)) return;
+        const dist = clamp(o.dist ?? .4, 0, 1), t = a.currentTime + .05 + dist * .5;
+        const air = filt('lowpass', 11000 - dist * 7000, .5), g0 = ac.createGain();
+        g0.gain.value = v * .7 * (1 - dist * .45); air.connect(g0); g0.connect(bus(o.pan, .45));
+        const b = noise(white, t, 2), bl = filt('lowpass', 4500, .9), bg = ac.createGain();
+        bl.frequency.setValueAtTime(4500, t); bl.frequency.exponentialRampToValueAtTime(120, t + 1.6);
+        env(bg, t, 1.3, .003, 1.4); b.connect(bl); bl.connect(bg); bg.connect(air);
+      },
+      launch(v = 1, whistle = false, o = {}) {
+        const a = live(); if (!a || !ok('launch', 350, 3)) return;
+        const t = a.currentTime, dur = clamp(o.dur ?? 1.2, .6, 2.5);
+        const g0 = ac.createGain(); g0.gain.value = v * .55; g0.connect(bus(o.pan, .5));
+        const w = noise(white, t, dur + .3), bp = filt('bandpass', 500, 1.4), wg = ac.createGain();
+        bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur);
+        env(wg, t, .25, .08, dur * .6); w.connect(bp); bp.connect(wg); wg.connect(g0);
+      },
+      crackle(delay = .8, v = 1, o = {}) {
+        const a = live(); if (!a || !ok('crackle', 700, 2)) return;
+        const t = a.currentTime + delay;
+        const n = noise(white, t, .4), hp = filt('highpass', 2000), g = ac.createGain();
+        env(g, t, .3 * v, .001, .3); n.connect(hp); hp.connect(g); g.connect(bus(o.pan, .2));
+      },
+      fuse() {
+        const a = live(); if (!a) return () => {};
+        const t = a.currentTime, dest = bus(.25, .15);
+        const s = ac.createBufferSource(), bp = filt('bandpass', 3800, .9), g = ac.createGain();
+        s.buffer = white; s.loop = true;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .08);
+        s.connect(bp); bp.connect(g); g.connect(dest); s.start(t);
+        const iv = setInterval(() => {
+          const now = a.currentTime;
+          g.gain.setTargetAtTime(rand(.05, .2), now, .012);
+        }, 50);
+        return () => { clearInterval(iv); g.gain.setTargetAtTime(.0001, a.currentTime, .04); s.stop(a.currentTime + .3); };
+      },
+      motor(dur = 1) {}, thunk() {}, beep() {}, chime() {}, click() {}, unlock() {}
     };
   })();
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
@@ -687,7 +792,7 @@
                   ['#ff9f68','#ffe0c7'],['#9cf6a3','#e6ffe8'],['#ff4d6d','#ffd6de'],['#ffffff','#ffe9a3']];
     const TYPES = ['peony','peony','chrys','chrys','willow','ring','crackle','double','heart','palm'];
     let W = 0, H = 0, sc = 1, rockets = [], parts = [], texts = [];
-    let auto = false, loopOn = false, finaleUntil = 0, flash = 0, vol = 0;
+    let auto = false, loopOn = false, finaleUntil = 0, flash = 0, vol = 1;
 
     function resize() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -700,6 +805,7 @@
     const P = (x, y, vx, vy, o) => Object.assign({ x, y, px: x, py: y, vx, vy, drag: .975, grav: .045, a: 1,
       decay: rand(.011, .016), color: '#fff', size: 2, flicker: false, trail: null, crackle: false }, o);
     const add = p => { if (parts.length < MAX) parts.push(p); };
+    const panOf = x => Math.max(-1, Math.min(1, x / W * 2 - 1));
 
     function launch(o = {}) {
       const x = o.x ?? rand(W * .12, W * .88);
@@ -709,6 +815,8 @@
       const vy = -Math.sqrt(2 * RG * Math.max(60, y - ty)), T = -vy / RG;
       rockets.push({ x, y, px: x, py: y, vx: (tx - x) / T, vy, type: o.type || pick(TYPES),
         pal: o.pal || pick(PALS), onBurst: o.onBurst, size: o.size || 1 });
+      if (vol > 0) SFX.launch(vol * (o.size || 1), o.whistle ?? Math.random() < .35,
+        { pan: panOf(x), dur: T / 60 });
       ensureLoop();
     }
 
@@ -769,6 +877,12 @@
       }
       flash = Math.min(.9, flash + (r.type === 'text' ? .9 : .35 * sz));
       flashEl.style.setProperty('--fx', x + 'px'); flashEl.style.setProperty('--fy', y + 'px');
+
+      if (vol > 0) {
+        const so = { pan: panOf(x), dist: r.type === 'text' ? .12 : .35 };
+        SFX.boom((r.type === 'text' ? 1.8 : rand(.75, 1.1) * sz) * vol, so);
+        if (r.type === 'crackle' || r.type === 'text') SFX.crackle(.55, vol, so);
+      }
       if (r.onBurst) r.onBurst(x, y);
     }
 
@@ -887,15 +1001,16 @@
     };
   })();
 
-  /* ---------- เครื่องเล่นเพลง (หน้าแฟน) ---------- */
+  /* ---------- เครื่องเล่นเพลง (หน้าแฟน - หรี่เสียงเหลือ 35%) ---------- */
   const Music = (() => {
     const audio = new Audio();
     audio.preload = 'auto';
+    audio.volume = 0.35; // 🎚️ หรี่เสียงเพลงหน้าแฟนลง
     const player = $('player'), btn = $('pBtn'), fill = $('pFill');
     const tEl = $('pTitle'), aEl = $('pArtist'), bar = $('pBar'), nextBtn = $('pNext');
     const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-    let idx = 0, fadeTimer;
+    let idx = 0;
     if (SONGS.length < 2) nextBtn.style.display = 'none';
 
     function load(i) {
@@ -905,15 +1020,7 @@
       audio.src = s.src; audio.loop = SONGS.length === 1;
       tEl.textContent = s.title; aEl.textContent = s.artist; fill.style.width = '0';
     }
-    function fadeIn() {
-      clearInterval(fadeTimer);
-      try { audio.volume = 0; } catch (e) {}
-      fadeTimer = setInterval(() => {
-        try { audio.volume = Math.min(1, audio.volume + .05); } catch (e) {}
-        if (audio.volume >= 1) clearInterval(fadeTimer);
-      }, 100);
-    }
-    function play() { fadeIn(); const pr = audio.play(); if (pr) pr.catch(() => {}); }
+    function play() { audio.volume = 0.35; const pr = audio.play(); if (pr) pr.catch(() => {}); }
     function pause() { audio.pause(); }
 
     audio.addEventListener('play',  () => { player.classList.add('playing');    btn.innerHTML = ICON_PAUSE; });
@@ -937,19 +1044,23 @@
     return { play, pause };
   })();
 
-  /* ---------- เครื่องเล่นเพลง (หน้าคุณแม่ / ตู้เพลง 90s) ---------- */
+  /* ---------- เครื่องเล่นเพลง (ตู้เพลง 90s หน้าคุณแม่ - หรี่เสียงเหลือ 35%) ---------- */
   const MomMusic = (() => {
     const audio = new Audio();
     audio.preload = 'auto';
     audio.loop = true;
+    audio.volume = 0.35; // 🎚️ หรี่เสียงเพลงตู้เพลง 90s ลง
     audio.src = MOM_SONG_SRC;
     audio.addEventListener('error', () => {
       console.log('Mom song error: check ' + MOM_SONG_SRC);
     });
     return {
-      play: () => audio.play().catch(() => {}),
+      play: () => { audio.volume = 0.35; audio.play().catch(() => {}); },
       pause: () => audio.pause(),
-      toggle: () => audio.paused ? audio.play().catch(() => {}) : audio.pause(),
+      toggle: () => {
+        if (audio.paused) { audio.volume = 0.35; audio.play().catch(() => {}); }
+        else audio.pause();
+      },
       isPaused: () => audio.paused
     };
   })();
@@ -1021,6 +1132,7 @@
       match.style.transform = `translate(${mx}px,${my}px) rotate(35deg)`;
       match.classList.add('used');
 
+      const stopHiss = SFX.fuse();
       spark.classList.add('on');
       const t0 = performance.now(), dur = 2300;
       (function step(now) {
@@ -1030,7 +1142,7 @@
         spark.style.left = p.x + 'px'; spark.style.top = p.y + 'px';
         const s = scr(p); FX.sparkle(s.x, s.y, 3);
         if (k < 1) requestAnimationFrame(step);
-        else { fire(); }
+        else { stopHiss(); fire(); }
       })(t0);
     }
 
